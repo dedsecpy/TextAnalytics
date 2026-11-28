@@ -681,7 +681,6 @@ table.facts .evidence {
   background-size: 200% 100%;
   animation: shimmer 1.1s linear infinite;
 }
-.skel.lg { height: 4rem; }
 
 @keyframes shimmer {
   from { background-position: 100% 0; }

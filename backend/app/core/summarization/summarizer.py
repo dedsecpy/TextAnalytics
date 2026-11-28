@@ -1,28 +1,19 @@
-"""Extractive (TextRank-like) + optional LLM abstractive plain-language summaries."""
+"""Extractive (TextRank-like) + fact-preserving clause summaries."""
 
 from __future__ import annotations
 
-import logging
 import math
 import re
 from collections import Counter
-from typing import List, Optional
+from typing import List
 
-from app.config import Settings, get_settings
 from app.core.classification.extract_fields import extract_clause_fields
-from app.core.llm import LLMClient
 from app.core.preprocessing.clean import clean_clause_excerpt
 from app.core.summarization.fact_preservation import build_fact_preserving_summary
 from app.models.schemas import ChunkRecord, ClauseSummary
 
-logger = logging.getLogger(__name__)
-
 
 class Summarizer:
-    def __init__(self, settings: Optional[Settings] = None) -> None:
-        self.settings = settings or get_settings()
-        self.llm = LLMClient(self.settings)
-
     def summarize_clauses(self, chunks: List[ChunkRecord]) -> List[ClauseSummary]:
         # Multi-label: keep the strongest child evidence per clause type.
         best: dict[str, tuple[ChunkRecord, float]] = {}
@@ -71,13 +62,6 @@ class Summarizer:
                 )
             )
         return summaries
-
-    def plain_language(self, text: str, *, clause_type: str = "") -> str:
-        fields = extract_clause_fields(clause_type, text)
-        preserved = build_fact_preserving_summary(clause_type, text, fields)
-        if preserved:
-            return preserved
-        return extractive_summary(text, max_sentences=4)
 
 
 def extractive_summary(text: str, max_sentences: int = 3) -> str:
@@ -180,23 +164,3 @@ def _looks_like_meta(text: str) -> bool:
         return True
     hits = sum(1 for h in _META_HINTS if h in lower)
     return hits >= 2
-
-
-def _clean_summary_output(text: str) -> str:
-    """Strip thinking leaks / quoted drafts from summarizer output."""
-    text = (text or "").strip()
-    if not text:
-        return ""
-    # Prefer the last fenced/quoted draft if the model self-edited.
-    quoted = re.findall(r'"([^"\n]{40,})"', text)
-    if quoted and _looks_like_meta(text):
-        return quoted[-1].strip()
-    # Drop leading "Attempt N:" / checklist blocks; keep last solid paragraph.
-    if _looks_like_meta(text):
-        parts = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
-        for part in reversed(parts):
-            cleaned = re.sub(r"^(?:Attempt\s*\d+\s*:|Final check\s*:)\s*", "", part, flags=re.I)
-            cleaned = cleaned.strip().strip('"')
-            if cleaned and not _looks_like_meta(cleaned) and len(cleaned) > 40:
-                return cleaned
-    return text

@@ -20,10 +20,6 @@ class Embedder:
         self._local_model = None
         self._openai = None
 
-    @property
-    def dimension(self) -> int:
-        return self.settings.embedding_dimension
-
     def embed_texts(self, texts: Sequence[str]) -> List[List[float]]:
         cleaned = [t if t and t.strip() else " " for t in texts]
         if not cleaned:

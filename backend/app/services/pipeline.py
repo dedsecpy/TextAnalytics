@@ -39,7 +39,7 @@ class DocumentPipeline:
         self.repo: DocumentRepository = get_repository(self.settings)
         self.embedder = Embedder(self.settings)
         self.classifier = ClauseClassifier(self.settings)
-        self.summarizer = Summarizer(self.settings)
+        self.summarizer = Summarizer()
         self.retriever = RetrievalAgent(self.repo, self.embedder, settings=self.settings)
         self.answerer = AnswerGenerator(self.settings)
         self.llm = LLMClient(self.settings)

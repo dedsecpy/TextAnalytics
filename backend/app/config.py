@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
-from pydantic import Field, field_validator
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -85,13 +85,6 @@ class Settings(BaseSettings):
         path = ROOT_DIR / self.upload_dir
         path.mkdir(parents=True, exist_ok=True)
         return path
-
-    @property
-    def supabase_key(self) -> str:
-        return self.supabase_service_role_key or self.supabase_anon_key
-
-    def has_supabase(self) -> bool:
-        return bool(self.supabase_url and self.supabase_key)
 
     def has_database(self) -> bool:
         return bool(self.database_url) and "YOUR_PASSWORD" not in self.database_url

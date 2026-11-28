@@ -593,4 +593,4 @@ def facts_as_models(facts: Sequence[Fact], *, min_confidence: float = 0.0) -> Li
     return [_fact_model(f) for f in facts if f.confidence >= min_confidence]
 
 
-__all__ = ["build_clause_report", "facts_as_models", "llm_plain_summaries", "plain_rewrite", "verify_summary"]
+__all__ = ["build_clause_report", "facts_as_models", "llm_plain_summaries", "verify_summary"]

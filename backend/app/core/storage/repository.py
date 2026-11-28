@@ -7,7 +7,6 @@ import logging
 import sqlite3
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 from uuid import UUID
 
@@ -66,9 +65,6 @@ class DocumentRepository:
         document_id: Optional[UUID] = None,
         top_k: int = 12,
     ) -> List[RetrievedChunk]:
-        raise NotImplementedError
-
-    def get_chunk(self, chunk_id: UUID) -> Optional[RetrievedChunk]:
         raise NotImplementedError
 
     def get_child_chunks(self, document_id: UUID) -> List[ChunkRecord]:
@@ -373,26 +369,6 @@ class LocalDocumentRepository(DocumentRepository):
         scored.sort(key=lambda c: c.score, reverse=True)
         return scored[:top_k]
 
-    def get_chunk(self, chunk_id: UUID) -> Optional[RetrievedChunk]:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM document_chunks WHERE id = ?", (str(chunk_id),)
-            ).fetchone()
-        if not row:
-            return None
-        return RetrievedChunk(
-            id=UUID(row["id"]),
-            document_id=UUID(row["document_id"]),
-            chunk_text=row["chunk_text"],
-            chunk_title=row["chunk_title"],
-            section_title=row["section_title"],
-            clause_label=row["clause_label"],
-            page_start=row["page_start"],
-            page_end=row["page_end"],
-            language=row["language"],
-            score=1.0,
-        )
-
     def get_child_chunks(self, document_id: UUID) -> List[ChunkRecord]:
         with self._connect() as conn:
             rows = conn.execute(
@@ -688,31 +664,6 @@ class PostgresDocumentRepository(DocumentRepository):
                 )
         results.sort(key=lambda c: c.score, reverse=True)
         return results[:top_k]
-
-    def get_chunk(self, chunk_id: UUID) -> Optional[RetrievedChunk]:
-        with self._connect() as conn:
-            row = conn.execute(
-                """
-                SELECT id, document_id, chunk_text, chunk_title, section_title,
-                       clause_label, page_start, page_end, language
-                FROM document_chunks WHERE id = %s
-                """,
-                (chunk_id,),
-            ).fetchone()
-        if not row:
-            return None
-        return RetrievedChunk(
-            id=row[0],
-            document_id=row[1],
-            chunk_text=row[2],
-            chunk_title=row[3],
-            section_title=row[4],
-            clause_label=row[5],
-            page_start=row[6],
-            page_end=row[7],
-            language=row[8],
-            score=1.0,
-        )
 
     def get_child_chunks(self, document_id: UUID) -> List[ChunkRecord]:
         with self._connect() as conn:

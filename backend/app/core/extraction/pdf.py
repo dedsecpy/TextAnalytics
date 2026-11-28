@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 from pypdf import PdfReader
 
@@ -62,15 +62,6 @@ def render_page_image(path: Path, page_number: int, dpi: int = 200) -> bytes:
         return pix.tobytes("png")
     finally:
         doc.close()
-
-
-def pymupdf_available() -> bool:
-    try:
-        import fitz  # noqa: F401
-
-        return True
-    except ImportError:
-        return False
 
 
 def _density_score(text: str, area: float) -> float:

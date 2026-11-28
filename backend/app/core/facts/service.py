@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-import logging
 import threading
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence
 from uuid import UUID
 
 from app.core.facts.clauses import build_clause_report
-from app.core.facts.engine import Fact, FactEngine, Section, Unit, build_units, facts_from_json, facts_to_json
+from app.core.facts.engine import Fact, FactEngine, Section, Unit, build_units, facts_from_json
 from app.models.schemas import ClauseSummary, PageExtraction
-
-logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -72,4 +69,4 @@ class DocumentIntelligence:
             self._cache[str(document_id)] = analysis
 
 
-__all__ = ["DocumentAnalysis", "DocumentIntelligence", "facts_to_json"]
+__all__ = ["DocumentAnalysis", "DocumentIntelligence"]
