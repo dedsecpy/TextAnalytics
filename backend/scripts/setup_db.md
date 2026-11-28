@@ -1,5 +1,7 @@
 # Supabase / Postgres setup
 
+> Schema details & ER diagram: [ARCHITECTURE.md](../../ARCHITECTURE.md#data-model) · full install: [README.md](../../README.md#install).
+
 1. Create a Supabase project.
 2. Copy **Project URL**, **anon key**, and **service role key** into `.env`.
 3. Copy the **Database connection string** (URI) into `DATABASE_URL`.

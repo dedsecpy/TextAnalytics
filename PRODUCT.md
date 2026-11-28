@@ -1,5 +1,7 @@
 # DocIntel
 
+> Start here for scope. Install & API → [README.md](README.md) · diagrams → [ARCHITECTURE.md](ARCHITECTURE.md) · UI → [DESIGN.md](DESIGN.md).
+
 ## Product
 Document intelligence tool for a Text Analytics end-semester project: ingest contracts (and similar docs), extract/classify clauses, summarize in plain language, and answer questions with citations.
 

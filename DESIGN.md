@@ -1,5 +1,7 @@
 # DocIntel DESIGN
 
+> Product scope → [PRODUCT.md](PRODUCT.md) · stack & diagrams → [ARCHITECTURE.md](ARCHITECTURE.md) · setup → [README.md](README.md).
+
 ## World
 Case-file workstation for contract intelligence. Cobalt signal on graphite mist; one chartreuse stamp for “ready.” Not parchment, not teal SaaS, not purple glow.
 
