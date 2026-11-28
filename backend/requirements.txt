@@ -1,0 +1,45 @@
+# Web / API
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+streamlit>=1.40.0
+httpx>=0.27.0
+pydantic>=2.9.0
+pydantic-settings>=2.6.0
+
+# Document extraction
+pypdf>=5.0.0
+python-docx>=1.1.2
+Pillow>=10.4.0
+# Optional local PDF page renderer for Tesseract OCR of individual pages:
+# pymupdf>=1.24.0
+
+# OCR helpers
+pytesseract>=0.3.13
+langdetect>=1.0.9
+
+# NLP / ML
+numpy>=1.26.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+nltk>=3.9.0
+rank-bm25>=0.2.2
+
+# Embeddings (local BGE-M3). Heavy; comment out if using OpenAI embeddings only.
+sentence-transformers>=3.1.0
+torch>=2.2.0
+
+# Database
+supabase>=2.9.0
+psycopg[binary]>=3.2.0
+pgvector>=0.3.5
+
+# LLM client
+openai>=1.54.0
+
+# Utils
+python-dotenv>=1.0.1
+tenacity>=9.0.0
+tqdm>=4.66.0
+orjson>=3.10.0
+regex>=2024.9.11

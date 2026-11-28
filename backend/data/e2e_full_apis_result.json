@@ -1,0 +1,169 @@
+{
+  "apis": {
+    "health": {
+      "status": "ok",
+      "app": "DocIntel",
+      "llm_configured": true,
+      "sarvam_configured": true,
+      "database_configured": true,
+      "embedding_provider": "bedrock",
+      "embedding_model": "amazon.titan-embed-text-v2:0"
+    },
+    "llm": true,
+    "sarvam": true,
+    "database": true,
+    "embedding": "bedrock",
+    "embedding_model": "amazon.titan-embed-text-v2:0"
+  },
+  "digital": {
+    "document_id": "364bf931-6496-4c27-bfd1-1b73d5bedde1",
+    "pages": 50,
+    "chunks": 106,
+    "extraction_methods": [
+      "native"
+    ],
+    "clauses_found": [
+      "confidentiality",
+      "liability",
+      "obligations",
+      "payment",
+      "termination"
+    ],
+    "clause_checks": [
+      {
+        "type": "confidentiality",
+        "passed": true,
+        "present": true,
+        "has_plain_summary": true,
+        "has_original": true,
+        "summary_is_plain_not_cot": true,
+        "summary_preview": "This seems perfect. Let me double-check the constraints:\n1. Clear plain English for non-lawyer: Yes\n2. Do not invent terms: Yes, all terms are from original\n3. Keep numbers, durati",
+        "fields": {}
+      },
+      {
+        "type": "liability",
+        "passed": true,
+        "present": true,
+        "has_plain_summary": true,
+        "has_original": true,
+        "summary_is_plain_not_cot": true,
+        "summary_preview": "The total amount we may have to pay you is limited to the fees you paid or still owed us in the previous 12 months. Some types of claims are not subject to this limit.",
+        "fields": {
+          "duration": "12 months"
+        }
+      },
+      {
+        "type": "termination",
+        "passed": true,
+        "present": true,
+        "has_plain_summary": true,
+        "has_original": true,
+        "summary_is_plain_not_cot": true,
+        "summary_preview": "Either party can end the agreement for any reason. They must give 30 calendar days' written notice.",
+        "fields": {
+          "duration": "30 calendar days",
+          "parties_mentioned": [
+            "Either party"
+          ],
+          "notice_period": "30 calendar days"
+        }
+      }
+    ],
+    "qa_results": [
+      {
+        "id": "REQ-T",
+        "passed": true,
+        "content_ok": true,
+        "citation_ok": true,
+        "answer_preview": "The termination notice period is 30 calendar days for termination for convenience [1][2]. The evidence also references \"Convenience termination 30 days\" [3].",
+        "pages": [
+          1,
+          46,
+          30,
+          17,
+          2
+        ]
+      },
+      {
+        "id": "REQ-C",
+        "passed": true,
+        "content_ok": true,
+        "citation_ok": true,
+        "answer_preview": "Confidentiality obligations require the Receiving Party to protect confidential information using reasonable care and not disclose it to unauthorized third parties [5]. The duration is 5 years after termination [2][3], or simply \"five years",
+        "pages": [
+          23,
+          4,
+          49,
+          26,
+          48
+        ]
+      },
+      {
+        "id": "REQ-L",
+        "passed": true,
+        "content_ok": true,
+        "citation_ok": true,
+        "answer_preview": "The aggregate liability cap is limited to fees paid or payable in the prior 12 months. The cap excludes fraud, willful misconduct, confidentiality violations, IP indemnity, and legally non-limitable amounts [1][2].",
+        "pages": [
+          7,
+          8,
+          9,
+          20,
+          29
+        ]
+      },
+      {
+        "id": "Q02",
+        "passed": true,
+        "content_ok": true,
+        "citation_ok": true,
+        "answer_preview": "The cure period for material breach is 10 business days after written notice before termination [1][2][3].",
+        "pages": [
+          2,
+          47,
+          30,
+          11,
+          36
+        ]
+      },
+      {
+        "id": "Q06",
+        "passed": true,
+        "content_ok": true,
+        "citation_ok": true,
+        "answer_preview": "The liability cap excludes: fraud, willful misconduct, confidentiality violations, IP indemnity, and legally non-limitable amounts [1]. The aggregate liability cap is based on fees paid or payable in the prior 12 months [2].",
+        "pages": [
+          8,
+          7,
+          9,
+          1,
+          21
+        ]
+      }
+    ],
+    "pipeline": {
+      "embedding_provider": "bedrock",
+      "embedding_model": "amazon.titan-embed-text-v2:0",
+      "llm_model": "moonshotai.kimi-k2-thinking",
+      "llm_configured": true,
+      "ocr_provider": "sarvam/tesseract/native",
+      "chunking": "hierarchical structural + optional LLM assist",
+      "classifier": "trained TF-IDF model or keyword baseline"
+    }
+  },
+  "sarvam_ocr": {
+    "document_id": "83facd51-9050-4b16-a912-e11b55e742c0",
+    "pages": 3,
+    "extraction_methods": [
+      "sarvam_ocr"
+    ],
+    "clauses_found": [
+      "confidentiality",
+      "termination"
+    ],
+    "sarvam_or_ocr_used": true,
+    "slice_pages": 3
+  },
+  "hard_fail": [],
+  "overall": "PASS"
+}

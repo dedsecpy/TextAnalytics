@@ -1,0 +1,57 @@
+# Environment / secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+*.pem
+**/credentials*.json
+**/secrets*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE / local agent tooling
+.idea/
+.vscode/
+.cursor/
+.agents/
+.codex/
+.impeccable/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# App runtime
+uploads/
+**/uploads/
+.tmp/
+*.log
+data/processed/
+models/cache/
+backend/uploads/
+backend/data/*.sqlite3
+backend/data/*.sqlite
+*.sqlite3
+
+# Jupyter
+.ipynb_checkpoints/

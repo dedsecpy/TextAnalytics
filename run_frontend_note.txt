@@ -1,0 +1,8 @@
+The HTML/CSS/JS frontend lives in /frontend and is served by the FastAPI backend at http://localhost:8000/
+
+Start everything with:
+  .\run_api.ps1
+
+Then open:
+  http://localhost:8000/
+  http://localhost:8000/docs   (API docs)

@@ -1,0 +1,33 @@
+# DocIntel DESIGN
+
+## World
+Case-file workstation for contract intelligence. Cobalt signal on graphite mist; one chartreuse stamp for “ready.” Not parchment, not teal SaaS, not purple glow.
+
+## Mode
+Operate
+
+## Color
+| Token | Hex |
+|-------|-----|
+| `--bg` | `#E4E7ED` |
+| `--surface` | `#FFFFFF` |
+| `--ink` | `#0E1116` |
+| `--muted` | `#5C6673` |
+| `--line` | `#C5CAD3` |
+| `--rail` | `#111821` |
+| `--accent` | `#234E9B` |
+| `--stamp` | `#C8F135` |
+| `--danger` | `#9B1C1C` |
+| `--ok` | `#1F6B4A` |
+
+## Type
+**Sora** for all UI. **IBM Plex Mono** only for IDs, scores, page numbers (`tabular-nums`).
+
+## Layout
+Left rail = library. Main stage = tabs: Overview · Clauses · Ask. Clause view is split: original | plain English.
+
+## Principles
+- Brand wordmark is the identity hit
+- Stamp color only for ready/success chips
+- Flat borders, 6px radius max
+- Show every academic output without card-grid decoration

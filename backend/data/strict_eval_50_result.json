@@ -1,0 +1,168 @@
+{
+  "overall": "PASS",
+  "hard_fail": [],
+  "checklist": {
+    "page_count_exactly_50": true,
+    "digital_prefers_native_extraction": true,
+    "required_clause_types_detected": true,
+    "missing_required_clause_types": [],
+    "clause_summaries_for_required_types": true,
+    "qa_pass_count": 7,
+    "qa_total": 7
+  },
+  "clause_checks": [
+    {
+      "type": "confidentiality",
+      "passed": true,
+      "present": true,
+      "has_plain_summary": true,
+      "has_original": true,
+      "confidence": 0.99,
+      "summary_preview": "The receiving party must protect confidential information with reasonable care and not share it with unauthorized third parties. Confidentiality lasts for 5 years after termination",
+      "fields": {
+        "Confidentiality duration": "5 years"
+      }
+    },
+    {
+      "type": "liability",
+      "passed": true,
+      "present": true,
+      "has_plain_summary": true,
+      "has_original": true,
+      "confidence": 0.96,
+      "summary_preview": "Total liability is limited to fees paid or payable in the prior 12 months. The cap doesn't apply to fraud, willful misconduct, confidentiality violations, IP indemnity, or amounts ",
+      "fields": {
+        "Liability cap": "fees paid or payable in the prior 12 months, subject to exceptions",
+        "Exclusions from liability cap": "fraud, willful misconduct, confidentiality violations, IP indemnity, and legally non-limitable amounts"
+      }
+    },
+    {
+      "type": "termination",
+      "passed": true,
+      "present": true,
+      "has_plain_summary": true,
+      "has_original": true,
+      "confidence": 0.99,
+      "summary_preview": "Either party can end the agreement for any reason by giving 30 calendar days' written notice. If there's a material breach, the other party has 10 business days to fix it after rec",
+      "fields": {
+        "Termination notice period": "30 calendar days",
+        "Cure period for material breach": "10 business days"
+      }
+    }
+  ],
+  "qa_results": [
+    {
+      "id": "REQ-T",
+      "topic": "termination",
+      "passed": true,
+      "content_ok": true,
+      "citation_ok": true,
+      "abstained": false,
+      "answer_preview": "The termination notice period is **30 calendar days** for termination for convenience [1, 3, 4]. The evidence also references related periods: a 10 business day breach cure period before termination for material breach [5, 9, 10], a 7 day notice period for payment suspension [5],",
+      "source_pages": [
+        1,
+        12,
+        46,
+        1,
+        30
+      ]
+    },
+    {
+      "id": "Q02",
+      "topic": "termination/breach",
+      "passed": true,
+      "content_ok": true,
+      "citation_ok": true,
+      "abstained": false,
+      "answer_preview": "10 business days after written notice before termination.\n\nThe cure period for material breach is **10 business days** after written notice [1][2][3][4]. The evidence states: \"Material breach must remain uncured for 10 business days after written notice before termination\" [1][2]",
+      "source_pages": [
+        2,
+        2,
+        47,
+        30,
+        11
+      ]
+    },
+    {
+      "id": "REQ-C",
+      "topic": "confidentiality",
+      "passed": true,
+      "content_ok": true,
+      "citation_ok": true,
+      "abstained": false,
+      "answer_preview": "- Confidentiality obligations: Receiving Party protects confidential information using reasonable care and may not disclose it to unauthorized third parties [6][7].\n- Duration: Confidentiality continues for 5 years after termination [1][3][4][5].\n- Exception: Trade secrets remain",
+      "source_pages": [
+        4,
+        23,
+        49,
+        4,
+        26
+      ]
+    },
+    {
+      "id": "REQ-L",
+      "topic": "liability",
+      "passed": true,
+      "content_ok": true,
+      "citation_ok": true,
+      "abstained": false,
+      "answer_preview": "The limitation of liability cap is set at the fees paid or payable in the prior 12 months. Exceptions to this cap include: fraud, willful misconduct, confidentiality violations, IP indemnity, and legally non-limitable amounts [1][2][4][5].",
+      "source_pages": [
+        7,
+        8,
+        29,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "Q06",
+      "topic": "liability",
+      "passed": true,
+      "content_ok": true,
+      "citation_ok": true,
+      "abstained": false,
+      "answer_preview": "The liability cap excludes: fraud, willful misconduct, confidentiality violations, IP indemnity, and legally non-limitable amounts [1][3]. The aggregate liability is capped at fees paid or payable in the prior 12 months [2][4].",
+      "source_pages": [
+        8,
+        7,
+        8,
+        7,
+        19
+      ]
+    },
+    {
+      "id": "Q03",
+      "topic": "payment",
+      "passed": true,
+      "content_ok": true,
+      "citation_ok": true,
+      "abstained": false,
+      "answer_preview": "Total contract fee is INR 240,000 with three equal installments of INR 80,000 each [1][2][4][5]. An alternative total fee of INR 159,300 is also documented [3][6].",
+      "source_pages": [
+        5,
+        5,
+        35,
+        50,
+        5
+      ]
+    },
+    {
+      "id": "Q19",
+      "topic": "abstention",
+      "passed": true,
+      "content_ok": true,
+      "citation_ok": true,
+      "abstained": false,
+      "answer_preview": "Not stated; abstain. [1]",
+      "source_pages": [
+        31,
+        45,
+        40,
+        22,
+        9
+      ]
+    }
+  ],
+  "document_id": "f0f544f3-4a72-4fee-8478-384fcb0168c7"
+}

@@ -1,0 +1,183 @@
+{
+  "doc": "c9a20e99-4914-4c18-a3ae-66200d2ea180",
+  "cards": [
+    {
+      "type": "termination",
+      "label": "Termination notice period",
+      "ok": true,
+      "got": "45 days"
+    },
+    {
+      "type": "termination",
+      "label": "Cure period for material breach",
+      "ok": true,
+      "got": "12 business days"
+    },
+    {
+      "type": "confidentiality",
+      "label": "Confidentiality duration",
+      "ok": true,
+      "got": "four years"
+    },
+    {
+      "type": "payment",
+      "label": "Total fee",
+      "ok": true,
+      "got": "INR 500,000"
+    },
+    {
+      "type": "payment",
+      "label": "Invoice payment period",
+      "ok": true,
+      "got": "20 calendar days"
+    },
+    {
+      "type": "payment",
+      "label": "Late payment interest",
+      "ok": true,
+      "got": "1% per month"
+    },
+    {
+      "type": "payment",
+      "label": "Invoice dispute window",
+      "ok": true,
+      "got": "10 calendar days"
+    },
+    {
+      "type": "security",
+      "label": "Security incident notification",
+      "ok": true,
+      "got": "36 hours"
+    },
+    {
+      "type": "data_protection",
+      "label": "Data return / deletion period",
+      "ok": true,
+      "got": "45 days"
+    },
+    {
+      "type": "warranty",
+      "label": "Warranty period",
+      "ok": true,
+      "got": "60 days"
+    },
+    {
+      "type": "acceptance",
+      "label": "Milestone acceptance review",
+      "ok": true,
+      "got": "8 business days"
+    },
+    {
+      "type": "support",
+      "label": "Defect support period",
+      "ok": true,
+      "got": "90 days"
+    },
+    {
+      "type": "suspension",
+      "label": "Suspension notice",
+      "ok": true,
+      "got": "7 days"
+    },
+    {
+      "type": "suspension",
+      "label": "Suspension trigger (overdue)",
+      "ok": true,
+      "got": "30 days"
+    },
+    {
+      "type": "dispute_resolution",
+      "label": "Good-faith negotiation period",
+      "ok": true,
+      "got": "20 calendar days"
+    },
+    {
+      "type": "dispute_resolution",
+      "label": "Arbitration seat",
+      "ok": true,
+      "got": "Chennai"
+    },
+    {
+      "type": "governing_law",
+      "label": "Governing law",
+      "ok": true,
+      "got": "Tamil Nadu, India"
+    },
+    {
+      "type": "force_majeure",
+      "label": "Force majeure termination threshold",
+      "ok": true,
+      "got": "60 days"
+    }
+  ],
+  "qa": [
+    {
+      "q": "What is the cure period for material breach?",
+      "ok": true,
+      "answer": "The cure period for material breach is **12 business days** after receiving written notice [1][2][3][4][5]. A party may terminate the agreement if the breaching party fails to cure within this 12-business-day period [1][2][3][4][5].",
+      "facts": [
+        "Cure period for material breach=12 business days"
+      ],
+      "grounded": true
+    },
+    {
+      "q": "How quickly must a security incident be reported?",
+      "ok": true,
+      "answer": "A confirmed security incident involving Client data must be reported within 36 hours of discovery [1][2].",
+      "facts": [
+        "Security incident notification=36 hours"
+      ],
+      "grounded": true
+    },
+    {
+      "q": "Within how many days must client data be returned or deleted after termination?",
+      "ok": true,
+      "answer": "Client data must be returned or deleted within 45 days after termination, except for records retained to comply with law.\n\n[1], [2]",
+      "facts": [
+        "Data return / deletion period=45 days"
+      ],
+      "grounded": true
+    },
+    {
+      "q": "How long is defect-correction support after deployment?",
+      "ok": true,
+      "answer": "90 days. New features are excluded and billed separately [1].",
+      "facts": [
+        "Defect support period=90 days"
+      ],
+      "grounded": true
+    },
+    {
+      "q": "How long must disputes be negotiated before arbitration, and where is arbitration seated?",
+      "ok": true,
+      "answer": "Disputes must be negotiated in good faith for 20 calendar days before arbitration [2]. Arbitration is seated in Chennai [1].",
+      "facts": [
+        "Arbitration seat=Chennai",
+        "Good-faith negotiation period=20 calendar days",
+        "Arbitration language=English",
+        "Arbitrators=one arbitrator"
+      ],
+      "grounded": true
+    },
+    {
+      "q": "When can BluePeak suspend services and how much notice is required?",
+      "ok": true,
+      "answer": "BluePeak may suspend services for invoices more than 30 days overdue, after giving at least 7 days' written notice and an opportunity to pay. [1]",
+      "facts": [
+        "Suspension notice=7 days"
+      ],
+      "grounded": true
+    },
+    {
+      "q": "Who is the CEO of BluePeak?",
+      "ok": true,
+      "answer": "I could not find the name of the CEO of BluePeak in the provided evidence.",
+      "facts": [],
+      "grounded": true
+    }
+  ],
+  "summary": {
+    "cards": "18/18",
+    "qa": "7/7"
+  }
+}

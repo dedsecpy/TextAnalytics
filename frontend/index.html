@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#E4E7ED" />
+  <title>DocIntel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+
+  <div class="shell">
+    <aside class="rail" aria-label="Library">
+      <div class="rail-brand">
+        <p class="mark" translate="no">DocIntel</p>
+        <p class="health" id="healthPill" role="status">Connecting…</p>
+      </div>
+
+      <section class="rail-block">
+        <h1 class="h-rail">Open file</h1>
+        <label class="drop" id="dropzone" for="fileInput">
+          <input id="fileInput" name="document" type="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" hidden />
+          <span id="fileName">PDF, DOCX, TXT, or image…</span>
+        </label>
+
+        <div class="stack">
+          <label for="documentType">Type
+            <select id="documentType" name="document_type" autocomplete="off">
+              <option value="contract">Contract</option>
+              <option value="research_paper">Research paper</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label for="ocrLanguage">OCR language
+            <select id="ocrLanguage" name="ocr_language" autocomplete="off">
+              <option value="en-IN">English</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="kn-IN">Kannada</option>
+              <option value="ta-IN">Tamil</option>
+              <option value="te-IN">Telugu</option>
+              <option value="mr-IN">Marathi</option>
+              <option value="bn-IN">Bengali</option>
+            </select>
+          </label>
+          <label class="check" for="forceOcr">
+            <input id="forceOcr" type="checkbox" name="force_ocr" />
+            <span>Force OCR</span>
+          </label>
+        </div>
+
+        <button class="btn primary" id="ingestBtn" type="button">Index Document</button>
+        <p class="live" id="ingestFeedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="rail-block grow">
+        <div class="row-between">
+          <h2 class="h-rail">Indexed</h2>
+          <button class="linkish" id="refreshDocsBtn" type="button">Refresh</button>
+        </div>
+        <ul class="docs" id="docList" role="listbox" aria-label="Indexed documents"></ul>
+      </section>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="top">
+        <label class="active" for="documentId">Active document
+          <input id="documentId" name="document_id" type="text" spellcheck="false" autocomplete="off" placeholder="Select or paste document ID…" />
+        </label>
+        <p class="disclaimer">Assists reading only. Not legal advice.</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Analysis views">
+        <button class="tab is-active" role="tab" aria-selected="true" data-tab="overview" type="button" id="tabOverview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="clauses" type="button" id="tabClauses">Clauses</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ask" type="button" id="tabAsk">Ask</button>
+      </div>
+
+      <section class="pane is-active" id="paneOverview" role="tabpanel" aria-labelledby="tabOverview">
+        <div class="empty" id="overviewEmpty">
+          <p class="empty-title">No analysis yet</p>
+          <p class="empty-copy">Index a contract to see extraction stats, pipeline details, and clause coverage required for the Text Analytics demo.</p>
+        </div>
+        <div id="overviewBody" hidden>
+          <p class="lead" id="overviewLead"></p>
+          <div class="stat-grid" id="statGrid"></div>
+          <div class="panel">
+            <h2>Pipeline</h2>
+            <dl class="kv" id="pipelineKv"></dl>
+          </div>
+          <div class="panel">
+            <h2>Detected clause types</h2>
+            <div class="chips" id="clauseChips"></div>
+          </div>
+          <div class="panel">
+            <h2>Verified key facts</h2>
+            <p class="muted small">Each value is taken from the sentence that states it, checked verbatim against the document, and cross-checked against every other mention.</p>
+            <div id="factTable"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="paneClauses" role="tabpanel" aria-labelledby="tabClauses" hidden>
+        <div class="empty" id="clausesEmpty">
+          <p class="empty-title">No clauses yet</p>
+          <p class="empty-copy">After indexing, each key clause shows original legal text, plain-English summary, confidence, and extracted fields.</p>
+        </div>
+        <div id="clausesBody"></div>
+      </section>
+
+      <section class="pane" id="paneAsk" role="tabpanel" aria-labelledby="tabAsk" hidden>
+        <div class="ask-box">
+          <label for="question">Question
+            <textarea id="question" name="question" rows="3" autocomplete="off" placeholder="What is the termination notice period, and can the company end the agreement immediately?"></textarea>
+          </label>
+          <div class="ask-actions">
+            <button class="btn primary" id="askBtn" type="button">Ask</button>
+            <button class="btn secondary" id="clauseBtn" type="button">Refresh Clause Report</button>
+            <p class="live dark" id="askFeedback" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <article class="panel" id="answerCard" hidden>
+          <header class="panel-head">
+            <h2>Grounded answer</h2>
+            <p class="meta" id="answerMeta"></p>
+          </header>
+          <div class="prose" id="answerText"></div>
+        </article>
+
+        <section class="panel" id="agentWrap" hidden>
+          <h2>Agent reasoning</h2>
+          <p class="meta" id="agentSubs"></p>
+          <ol id="agentTrace" class="agent-trace"></ol>
+        </section>
+
+        <section class="panel" id="sourcesWrap" hidden>
+          <h2>Cited sources</h2>
+          <div id="sourcesList"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

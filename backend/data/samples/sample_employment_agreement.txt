@@ -1,0 +1,24 @@
+EMPLOYMENT AGREEMENT
+
+This Employment Agreement (the "Agreement") is entered into as of 15 March 2025 by and between Acme Technologies Private Limited (the "Company") and Jordan Lee (the "Employee").
+
+1. POSITION AND DUTIES
+The Employee shall serve as Software Engineer and shall devote full working time and attention to the business of the Company. The Employee must perform all duties reasonably assigned by the Company and comply with Company policies.
+
+2. COMPENSATION AND PAYMENT
+The Company shall pay the Employee a base salary of USD 90,000 per year, payable monthly in arrears. Invoices for approved business expenses shall be reimbursed within fifteen (15) days of submission. Late payment of approved reimbursements beyond thirty (30) days may accrue interest at 1.5% per month.
+
+3. CONFIDENTIALITY
+The Employee shall maintain the confidentiality of all Confidential Information received from the Company. Confidential Information includes proprietary software, customer lists, pricing, and trade secrets. The Employee shall not disclose such information to any third party during the term of this Agreement or for a period of three (3) years thereafter, except as required by applicable law or with prior written consent of the Company.
+
+4. LIABILITY AND INDEMNIFICATION
+The Employee shall indemnify and hold harmless the Company from and against damages arising from the Employee's gross negligence or willful misconduct. Except in cases of fraud or willful misconduct, the Company's aggregate liability under this Agreement shall not exceed twelve (12) months of the Employee's base salary. Neither party shall be liable for indirect or consequential damages.
+
+5. TERMINATION
+Either party may terminate this Agreement by providing thirty (30) days' written notice to the other party. In the event of a material breach, the non-breaching party may terminate this Agreement immediately if such breach remains uncured for ten (10) days after written notice. The Company may terminate employment immediately for cause, including theft, fraud, or unauthorized disclosure of Confidential Information.
+
+6. OBLIGATIONS UPON TERMINATION
+Upon termination, the Employee must return all Company property and certify destruction of Confidential Information stored on personal devices. Surviving obligations include confidentiality, liability, and any accrued payment obligations.
+
+7. GOVERNING LAW
+This Agreement shall be governed by the laws of India, without regard to conflict of law principles.
