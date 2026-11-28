@@ -217,62 +217,26 @@ flowchart TB
 
 ## Data model
 
-```mermaid
-erDiagram
-  documents ||--o{ document_pages : has
-  documents ||--o{ document_sections : has
-  documents ||--o{ document_chunks : has
-  document_sections ||--o{ document_sections : parent_of
-  document_sections ||--o{ document_chunks : contains
-  document_chunks ||--o{ document_chunks : parent_child
+Live Supabase / Postgres schema (public):
 
-  documents {
-    uuid id PK
-    text filename
-    text mime_type
-    text document_type
-    text[] languages
-    int page_count
-    text status
-    jsonb metadata
-  }
-
-  document_pages {
-    uuid id PK
-    uuid document_id FK
-    int page_number
-    text extracted_text
-    text extraction_method
-    text language
-  }
-
-  document_sections {
-    uuid id PK
-    uuid document_id FK
-    uuid parent_id FK
-    text title
-    int level
-  }
-
-  document_chunks {
-    uuid id PK
-    uuid document_id FK
-    uuid section_id FK
-    uuid parent_chunk_id FK
-    text chunk_text
-    text chunk_type
-    text clause_label
-    vector embedding
-    int page_start
-    int page_end
-  }
-```
+![DocIntel Supabase schema — documents, pages, sections, chunks](docs/supabase-schema.png)
 
 Canonical SQL: [`backend/sql/schema.sql`](backend/sql/schema.sql).
 
+| Table | Role |
+|-------|------|
+| `documents` | File metadata, status, languages, JSON `metadata` |
+| `document_pages` | Per-page extracted text, OCR method, quality, layout |
+| `document_sections` | Heading tree (`parent_id` self-FK), page span, order |
+| `document_chunks` | Parent/child retrieval units, clause labels, `embedding` (pgvector) + `tsv` (full-text) |
+
+**Relationships:** `documents` 1→N pages / sections / chunks · sections nest via `parent_id` · chunks nest via `parent_chunk_id` and optionally hang off `section_id`.
+
+**Hybrid search:** semantic via `document_chunks.embedding` · keyword via `document_chunks.tsv`.
+
 **Status machine:** `pending` → `processing` → `ready` | `failed`.
 
-**Fact payload** (also mirrored in response models and document metadata):
+**Fact payload** (also mirrored in response models and document `metadata`):
 
 | Field idea | Meaning |
 |------------|---------|
