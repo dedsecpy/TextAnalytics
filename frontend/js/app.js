@@ -613,7 +613,7 @@
       els.resultsTitle.textContent = result.document?.filename || selectedFile.name || "Document ready";
       hideAnalyzeTheater();
       setStage("results");
-      switchTab("overview");
+      switchTab("clauses");
       setLive(els.ingestFeedback, "", "ok");
     } catch (err) {
       hideAnalyzeTheater();
@@ -877,7 +877,7 @@
           closeDrawer();
           await loadClauseReport(doc.id);
           setStage("results");
-          switchTab("overview");
+          switchTab("clauses");
         });
         li.appendChild(btn);
         els.docList.appendChild(li);

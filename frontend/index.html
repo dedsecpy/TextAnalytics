@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=logo4" />
+  <link rel="stylesheet" href="css/styles.css?v=tabs1" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to workspace</a>
@@ -203,11 +203,19 @@
           </div>
 
           <div class="tabs" role="tablist" aria-label="Analysis views">
-            <button class="tab is-active" role="tab" aria-selected="true" data-tab="overview" type="button" id="tabOverview">Overview</button>
-            <button class="tab" role="tab" aria-selected="false" data-tab="clauses" type="button" id="tabClauses">Clauses</button>
+            <button class="tab is-active" role="tab" aria-selected="true" data-tab="clauses" type="button" id="tabClauses">Clauses</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="overview" type="button" id="tabOverview">Overview</button>
           </div>
 
-          <section class="pane is-active" id="paneOverview" role="tabpanel" aria-labelledby="tabOverview">
+          <section class="pane is-active" id="paneClauses" role="tabpanel" aria-labelledby="tabClauses">
+            <div class="empty" id="clausesEmpty">
+              <p class="empty-title">No clauses yet</p>
+              <p class="empty-copy">After analysis, each key clause shows a clean extraction you can skim — with original legal text one click away.</p>
+            </div>
+            <div id="clausesBody"></div>
+          </section>
+
+          <section class="pane" id="paneOverview" role="tabpanel" aria-labelledby="tabOverview" hidden>
             <div class="empty" id="overviewEmpty">
               <p class="empty-title">No analysis yet</p>
               <p class="empty-copy">Submit a contract to see extraction stats and clause coverage.</p>
@@ -225,14 +233,6 @@
                 <div id="factTable"></div>
               </div>
             </div>
-          </section>
-
-          <section class="pane" id="paneClauses" role="tabpanel" aria-labelledby="tabClauses" hidden>
-            <div class="empty" id="clausesEmpty">
-              <p class="empty-title">No clauses yet</p>
-              <p class="empty-copy">After analysis, each key clause shows a clean extraction you can skim — with original legal text one click away.</p>
-            </div>
-            <div id="clausesBody"></div>
           </section>
         </section>
       </main>
@@ -382,6 +382,6 @@
   </div>
 
   <script src="js/config.js"></script>
-  <script src="js/app.js?v=logo4"></script>
+  <script src="js/app.js?v=tabs1"></script>
 </body>
 </html>

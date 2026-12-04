@@ -72,14 +72,14 @@ def build_analysis_pdf(
     styles = _styles()
     story: List[Any] = []
 
-    # —— Official letterhead ——
+    # —— Official letterhead (DocIntel wordmark) ——
     story.append(_letterhead_logo())
-    story.append(Spacer(1, 1.5 * mm))
+    story.append(Spacer(1, 2 * mm))
     story.append(Paragraph("Office of Document Intelligence", styles["OrgSub"]))
-    story.append(Spacer(1, 2.5 * mm))
+    story.append(Spacer(1, 3 * mm))
     story.append(DoubleRule())
     story.append(Spacer(1, 5 * mm))
-    story.append(Paragraph("OFFICIAL DOCUMENT SUMMARY", styles["Title"]))
+    story.append(Paragraph("SUMMARY REPORT", styles["Title"]))
     story.append(Paragraph("(Plain-language reading aid)", styles["TitleSub"]))
     story.append(Spacer(1, 6 * mm))
 
@@ -183,9 +183,9 @@ def build_analysis_pdf(
         rightMargin=20 * mm,
         topMargin=22 * mm,
         bottomMargin=20 * mm,
-        title=f"Official Document Summary — {filename}",
+        title=f"Summary Report — {filename}",
         author="DocIntel",
-        subject="Official plain-language document summary",
+        subject="Plain-language summary report",
         creator=f"DocIntel {app_version}",
     )
     pdf.build(story, onFirstPage=_on_page, onLaterPages=_on_page)
@@ -268,64 +268,28 @@ def _attestation(styles, report_ref: str, generated: datetime, app_version: str)
     ]
 
 
-class _CrestMark(Flowable):
-    def __init__(self, size: float = 16 * mm):
-        super().__init__()
-        self.size = size
-        self.width = size
-        self.height = size
-
-    def draw(self) -> None:
-        c = self.canv
-        cx = cy = self.size / 2
-        r = self.size / 2 - 0.8
-        c.setStrokeColor(RULE)
-        c.setFillColor(PAPER)
-        c.setLineWidth(1.35)
-        c.circle(cx, cy, r, stroke=1, fill=1)
-        c.setLineWidth(0.45)
-        c.circle(cx, cy, r - 2.0, stroke=1, fill=0)
-        c.setFillColor(RULE)
-        path = c.beginPath()
-        path.moveTo(cx, cy + 5)
-        path.lineTo(cx + 4.6, cy + 2.2)
-        path.lineTo(cx + 4.6, cy - 1.2)
-        path.curveTo(cx + 4.6, cy - 4.8, cx, cy - 7.2, cx, cy - 7.2)
-        path.curveTo(cx, cy - 7.2, cx - 4.6, cy - 4.8, cx - 4.6, cy - 1.2)
-        path.lineTo(cx - 4.6, cy + 2.2)
-        path.close()
-        c.drawPath(path, stroke=0, fill=1)
-        c.setFillColor(PAPER)
-        c.setFont("Helvetica-Bold", 5)
-        c.drawCentredString(cx, cy - 1.0, "DI")
-
-
 def _letterhead_logo() -> Flowable:
     path = _logo_path()
     if path is not None:
         reader = ImageReader(str(path))
         iw, ih = reader.getSize()
-        width = 78 * mm
+        width = 110 * mm
         height = width * (ih / float(iw))
         img = Image(str(path), width=width, height=height)
         img.hAlign = "CENTER"
         return img
-    # Fallback if asset missing
-    mark = _CrestMark()
-    t = Table([[mark]], colWidths=[170 * mm])
-    t.setStyle(
-        TableStyle(
-            [
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ("TOPPADDING", (0, 0), (-1, -1), 0),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-            ]
-        )
+    # Text fallback if asset missing
+    return Paragraph(
+        "<font size='18'><b>DocIntel</b></font><font color='#3D43F9' size='18'><b>.</b></font>",
+        ParagraphStyle(
+            "DILogoFallback",
+            fontName="Helvetica-Bold",
+            fontSize=18,
+            leading=22,
+            alignment=TA_CENTER,
+            textColor=RULE,
+        ),
     )
-    return t
 
 
 class OfficialSeal(Flowable):
@@ -406,9 +370,27 @@ class SingleRule(Flowable):
         c.line(0, 0.4, self._w, 0.4)
 
 
+def _draw_watermark(canv: canvas.Canvas, w: float, h: float) -> None:
+    """Subtle diagonal DocIntel watermark — small, spaced, readable under content."""
+    canv.saveState()
+    canv.setFillColor(colors.Color(0.04, 0.05, 0.13, alpha=0.07))
+    canv.setFont("Helvetica-Bold", 22)
+    canv.translate(w / 2.0, h / 2.0)
+    canv.rotate(32)
+    # Sparse grid so it reads as a mark, not wallpaper
+    for row in range(-3, 4):
+        for col in range(-3, 4):
+            canv.drawCentredString(col * 260, row * 150, "DocIntel.")
+    canv.restoreState()
+
+
 def _draw_frame(canv: canvas.Canvas, doc, *, report_ref: str) -> None:
     canv.saveState()
     w, h = A4
+
+    # Watermark first (behind border + content)
+    _draw_watermark(canv, w, h)
+
     # Outer formal border
     margin = 10 * mm
     canv.setStrokeColor(RULE)
@@ -423,26 +405,26 @@ def _draw_frame(canv: canvas.Canvas, doc, *, report_ref: str) -> None:
         try:
             canv.drawImage(
                 ImageReader(str(logo)),
-                18 * mm,
-                h - 16.5 * mm,
-                width=28 * mm,
-                height=6.5 * mm,
+                16 * mm,
+                h - 17.5 * mm,
+                width=36 * mm,
+                height=8 * mm,
                 preserveAspectRatio=True,
                 mask="auto",
             )
         except Exception:
-            canv.setFont("Helvetica-Bold", 7)
+            canv.setFont("Helvetica-Bold", 8)
             canv.setFillColor(RULE)
             canv.drawString(18 * mm, h - 14.5 * mm, "DocIntel.")
     else:
-        canv.setFont("Helvetica-Bold", 7)
+        canv.setFont("Helvetica-Bold", 8)
         canv.setFillColor(RULE)
         canv.drawString(18 * mm, h - 14.5 * mm, "DocIntel.")
 
     canv.setFont("Helvetica", 7)
     canv.setFillColor(MUTED)
     canv.drawString(20 * mm, 12.5 * mm, report_ref)
-    canv.drawCentredString(w / 2, 12.5 * mm, "Official Document Summary")
+    canv.drawCentredString(w / 2, 12.5 * mm, "Summary Report")
     canv.drawRightString(w - 20 * mm, 12.5 * mm, f"Page {doc.page}")
     canv.restoreState()
 
