@@ -1,0 +1,20 @@
+flowchart LR
+  Q[Question + document_id] --> A{AGENTIC_RAG?}
+  A -->|yes| AR[AgenticRAG]
+  A -->|no| RA[RetrievalAgent]
+
+  AR --> Plan[Plan / decompose]
+  Plan --> Loop[Retrieve → Reflect → Decide]
+  Loop --> FactTool[Fact lookup tool]
+  Loop --> Vec[Vector + keyword retrieval]
+  FactTool --> Syn[Synthesize answer]
+  Vec --> Syn
+  Syn --> Verify[Self-verify groundedness]
+  Verify -->|retry once| Loop
+  Verify -->|ok / abstain| Out[AnswerResponse]
+
+  RA --> Vec2[Retrieve + rerank]
+  Vec2 --> Gen[AnswerGenerator]
+  Gen --> Out
+
+  Out --> Src[sources · pages · clauses? · facts?]

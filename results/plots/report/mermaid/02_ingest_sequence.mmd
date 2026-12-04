@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor User
+  participant UI as Frontend
+  participant API as FastAPI
+  participant P as DocumentPipeline
+  participant X as Hybrid Extract
+  participant C as Chunk + Classify
+  participant E as Embedder
+  participant F as Facts / Intel
+  participant DB as Repository
+
+  User->>UI: Drop PDF/DOCX/TXT/image
+  UI->>API: multipart ingest
+  API->>P: ingest_file()
+  P->>DB: create_document(PROCESSING)
+  P->>X: extract_document()
+  X-->>P: pages[], languages[]
+  P->>DB: save_pages()
+  P->>C: hierarchical chunks + clause labels
+  P->>E: embed child chunks
+  P->>DB: save_chunks(+vectors)
+  P->>F: analyze_pages + optional LLM enrich
+  F-->>P: facts, clauses, overview
+  P->>DB: update READY + metadata
+  P-->>API: IngestResponse
+  API-->>UI: document + clauses + facts

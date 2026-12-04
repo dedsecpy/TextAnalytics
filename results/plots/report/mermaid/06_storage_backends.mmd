@@ -1,0 +1,6 @@
+flowchart TD
+  S[Settings.DATABASE_URL] --> Q{Postgres URL set?}
+  Q -->|yes| PG[(Supabase / Postgres<br/>+ pgvector + pg_trgm)]
+  Q -->|no| SQ[(Local SQLite<br/>dev fallback)]
+  PG --> Repo[DocumentRepository]
+  SQ --> Repo

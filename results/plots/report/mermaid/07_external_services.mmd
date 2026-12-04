@@ -1,0 +1,6 @@
+flowchart LR
+  App[DocIntel] --> OpenAI["LLM · OpenAI<br/>gpt-5.4-mini"]
+  App --> EmbAPI["Embedding provider<br/>Titan V2 / OpenAI / hash"]
+  App --> Sarvam["Sarvam Document AI<br/>Indic + English OCR"]
+  App --> Tess["Tesseract<br/>optional local OCR"]
+  App --> SB["Supabase Postgres"]

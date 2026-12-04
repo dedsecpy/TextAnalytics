@@ -1,0 +1,6 @@
+flowchart LR
+  UI[Download PDF] --> R["GET /documents/{id}/report.pdf"]
+  R --> P[export_report_pdf]
+  P --> A[analyze_document]
+  A --> PDF["reporting/build_analysis_pdf<br/>ReportLab A4"]
+  PDF --> Out[application/pdf attachment]

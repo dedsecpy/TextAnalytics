@@ -1,0 +1,9 @@
+flowchart LR
+  Splash[Splash] --> Upload[Upload stage]
+  Upload --> Results[Results stage]
+  Results --> O[Overview tab]
+  Results --> C[Clauses tab<br/>plain first · original on toggle]
+  Results --> PDF[Download PDF]
+  Rail[Left drawer<br/>library + new] --> Results
+  Ponyo[Right rail · Ponyo Ask] --> AskAPI["POST /ask"]
+  JS[js/app.js] --> API["/documents · /ask · report.pdf"]

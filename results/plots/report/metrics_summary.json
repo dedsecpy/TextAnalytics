@@ -1,0 +1,170 @@
+{
+  "n_figures": 27,
+  "figures": [
+    {
+      "file": "01_baseline_prf_lines.png",
+      "caption": "Baseline CUAD \u2014 Precision / Recall / F1 profile",
+      "style": "multi-line profile"
+    },
+    {
+      "file": "02_baseline_headline_radar.png",
+      "caption": "Baseline CUAD \u2014 headline radar",
+      "style": "radar"
+    },
+    {
+      "file": "03_baseline_metric_heatmap.png",
+      "caption": "Baseline CUAD \u2014 metric heatmap",
+      "style": "heatmap"
+    },
+    {
+      "file": "04_baseline_roc_auc_lollipop.png",
+      "caption": "Baseline CUAD \u2014 ROC-AUC",
+      "style": "lollipop"
+    },
+    {
+      "file": "05_baseline_ap_lollipop.png",
+      "caption": "Baseline CUAD \u2014 Average Precision",
+      "style": "lollipop"
+    },
+    {
+      "file": "06_baseline_pr_bubbles.png",
+      "caption": "Baseline CUAD \u2014 Precision vs Recall (size \u221d support)",
+      "style": "bubble scatter"
+    },
+    {
+      "file": "07_baseline_roc_points.png",
+      "caption": "Baseline CUAD \u2014 ROC operating points",
+      "style": "ROC operating-point scatter"
+    },
+    {
+      "file": "08_baseline_confusion.png",
+      "caption": "Baseline CUAD \u2014 confusion matrices",
+      "style": "confusion heatmap grid"
+    },
+    {
+      "file": "09_baseline_error_area.png",
+      "caption": "Baseline CUAD \u2014 TP / FP / FN composition",
+      "style": "stacked area"
+    },
+    {
+      "file": "10_baseline_support_donut.png",
+      "caption": "Baseline CUAD \u2014 label support share",
+      "style": "donut"
+    },
+    {
+      "file": "11_baseline_answer_soft_match.png",
+      "caption": "Answer soft-match",
+      "style": "dot plot"
+    },
+    {
+      "file": "12_optimized_full_prf_lines.png",
+      "caption": "Optimized full OOF \u2014 Precision / Recall / F1 profile",
+      "style": "multi-line profile"
+    },
+    {
+      "file": "13_optimized_core_prf_lines.png",
+      "caption": "Optimized core OOF \u2014 Precision / Recall / F1 profile",
+      "style": "multi-line profile"
+    },
+    {
+      "file": "14_optimized_cv_folds_lines.png",
+      "caption": "CV fold micro-F1 line chart",
+      "style": "line + band"
+    },
+    {
+      "file": "15_optimized_thresholds_stem.png",
+      "caption": "Decision thresholds",
+      "style": "stem / lollipop"
+    },
+    {
+      "file": "16_compare_f1_dumbbell.png",
+      "caption": "F1 change: baseline \u2192 optimized (dumbbell)",
+      "style": "dumbbell / slope"
+    },
+    {
+      "file": "17_compare_prf_slopes.png",
+      "caption": "Baseline vs Optimized \u2014 slope chart (P / R / F1)",
+      "style": "slope / parallel lines"
+    },
+    {
+      "file": "18_compare_prf_heatmap.png",
+      "caption": "Baseline vs optimized heatmap",
+      "style": "heatmap"
+    },
+    {
+      "file": "19_upstream_prf_lines.png",
+      "caption": "Upstream pipeline \u2014 Precision / Recall / F1 profile",
+      "style": "multi-line profile"
+    },
+    {
+      "file": "20_upstream_metric_heatmap.png",
+      "caption": "Upstream pipeline \u2014 metric heatmap",
+      "style": "heatmap"
+    },
+    {
+      "file": "21_upstream_pr_bubbles.png",
+      "caption": "Upstream \u2014 Precision vs Recall",
+      "style": "bubble scatter"
+    },
+    {
+      "file": "22_upstream_error_area.png",
+      "caption": "Upstream \u2014 TP / FP / FN composition",
+      "style": "stacked area"
+    },
+    {
+      "file": "23_upstream_qa_latency.png",
+      "caption": "QA radar + latency lines",
+      "style": "radar + line"
+    },
+    {
+      "file": "24_facts_and_strict.png",
+      "caption": "Facts + strict donut gauges",
+      "style": "dot plot + donut"
+    },
+    {
+      "file": "25_suites_micro_macro_lines.png",
+      "caption": "Suite micro/macro line comparison",
+      "style": "multi-line"
+    },
+    {
+      "file": "26_headline_radar_compare.png",
+      "caption": "Headline radar comparison",
+      "style": "multi-radar overlay"
+    },
+    {
+      "file": "27_cross_eval_scorecard.png",
+      "caption": "Cross-eval scorecard heatmap",
+      "style": "scorecard heatmap"
+    }
+  ],
+  "styles_used": [
+    "ROC operating-point scatter",
+    "bubble scatter",
+    "confusion heatmap grid",
+    "donut",
+    "dot plot",
+    "dot plot + donut",
+    "dumbbell / slope",
+    "heatmap",
+    "line + band",
+    "lollipop",
+    "multi-line",
+    "multi-line profile",
+    "multi-radar overlay",
+    "radar",
+    "radar + line",
+    "scorecard heatmap",
+    "slope / parallel lines",
+    "stacked area",
+    "stem / lollipop"
+  ],
+  "headline": {
+    "baseline_micro_f1": 0.7432998324958126,
+    "baseline_micro_auc": 0.6379843737590993,
+    "optimized_core_micro_f1": 0.9138461538461539,
+    "optimized_full_micro_f1": 0.8082485270487413,
+    "upstream_clause_f1": 0.696969696969697,
+    "facts_accuracy": 1.0,
+    "strict_overall": "PASS"
+  }
+}

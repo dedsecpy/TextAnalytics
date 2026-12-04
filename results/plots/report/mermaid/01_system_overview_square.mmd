@@ -1,0 +1,10 @@
+flowchart TD
+  APP["frontend/ + FastAPI<br/>DocumentPipeline"]
+  APP --> BR{request path}
+  BR -->|ingest| IG["Ingest + Intelligence<br/>extract · chunk · embed · classify · facts"]
+  BR -->|ask| QU["Query<br/>retrieve · qa · LLM"]
+  IG --> PE["Persist and Export"]
+  QU --> PE
+  PE --> DB[("Postgres + pgvector / SQLite")]
+  PE --> UP[("uploads/")]
+  PE --> CLOUD["Cloud · LLM · Titan · OCR"]

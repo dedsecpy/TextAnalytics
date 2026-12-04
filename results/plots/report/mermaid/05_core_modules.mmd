@@ -1,0 +1,45 @@
+flowchart TB
+  subgraph Orchestration
+    Pipe[services/pipeline.py]
+  end
+
+  subgraph IngestPath["Ingest path"]
+    hybrid[extraction/hybrid.py]
+    pdf[extraction/pdf.py]
+    docx[extraction/docx_extract.py]
+    ocr[extraction/ocr.py]
+    hier[chunking/hierarchical.py]
+    struct[chunking/structural.py]
+    clf[classification/clause_classifier.py]
+    emb[embeddings/embedder.py]
+  end
+
+  subgraph IntelPath["Intelligence"]
+    eng[facts/engine.py]
+    fcls[facts/clauses.py]
+    svc[facts/service.py]
+    sum[summarization/summarizer.py]
+  end
+
+  subgraph QueryPath["Query path"]
+    agent[retrieval/agent.py]
+    agentic[retrieval/agentic.py]
+    rerank[retrieval/reranker.py]
+    gen[qa/generator.py]
+  end
+
+  subgraph ExportPath["Export"]
+    rep[reporting/pdf_report.py]
+  end
+
+  subgraph Persist
+    repo[storage/repository.py]
+  end
+
+  Pipe --> hybrid --> pdf & docx & ocr
+  Pipe --> hier --> struct
+  Pipe --> clf & emb & svc & sum
+  svc --> eng & fcls
+  Pipe --> agentic --> agent & rerank & gen
+  Pipe --> repo
+  Pipe --> rep
