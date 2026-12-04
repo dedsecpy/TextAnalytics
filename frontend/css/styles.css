@@ -23,7 +23,7 @@
   --font: "Sora", "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --shadow-soft: 0 18px 50px color-mix(in srgb, var(--ink) 8%, transparent);
-  --topbar-h: 64px;
+  --topbar-h: 72px;
   --assistant-w: 400px;
   --drawer-w: 300px;
   --navy: #0a0d21;
@@ -302,10 +302,17 @@ html, body {
 }
 .mark {
   margin: 0; display: inline-flex; align-items: center; line-height: 0;
-  text-decoration: none; color: inherit;
+  text-decoration: none; color: inherit; cursor: pointer;
+  border-radius: 8px; padding: 2px 4px 2px 2px;
+  transition: opacity 0.15s ease;
+}
+.mark:hover { opacity: 0.88; }
+.mark:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 3px;
 }
 .mark-logo {
-  display: block; height: clamp(28px, 4.2vw, 36px); width: auto;
+  display: block; height: clamp(40px, 5.5vw, 52px); width: auto;
   object-fit: contain; object-position: left center;
 }
 .disclaimer {

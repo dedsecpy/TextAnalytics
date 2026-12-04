@@ -44,6 +44,7 @@
     splashProgressFill: document.getElementById("splashProgressFill"),
     app: document.getElementById("app"),
     menuBtn: document.getElementById("menuBtn"),
+    homeMark: document.getElementById("homeMark"),
     drawer: document.getElementById("drawer"),
     drawerBackdrop: document.getElementById("drawerBackdrop"),
     drawerClose: document.getElementById("drawerClose"),
@@ -1001,6 +1002,10 @@
   els.drawerBackdrop.addEventListener("click", closeDrawer);
   els.newAnalysisBtn.addEventListener("click", goNewAnalysis);
   els.analyzeAnotherBtn.addEventListener("click", goNewAnalysis);
+  els.homeMark?.addEventListener("click", (e) => {
+    e.preventDefault();
+    goNewAnalysis();
+  });
   els.downloadReportBtn?.addEventListener("click", downloadReportPdf);
 
   async function downloadReportPdf() {
