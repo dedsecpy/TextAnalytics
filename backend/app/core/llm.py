@@ -45,27 +45,19 @@ class LLMClient:
         max_tokens: Optional[int] = None,
         response_format: Optional[Dict[str, Any]] = None,
     ) -> str:
+        limit = self.settings.llm_max_tokens if max_tokens is None else max_tokens
         kwargs: Dict[str, Any] = {
             "model": self.settings.llm_model,
             "messages": messages,
             "temperature": (
                 self.settings.llm_temperature if temperature is None else temperature
             ),
-            "max_tokens": self.settings.llm_max_tokens if max_tokens is None else max_tokens,
+            "max_tokens": limit,
         }
         if response_format is not None:
             kwargs["response_format"] = response_format
 
-        try:
-            response = self.client.chat.completions.create(**kwargs)
-        except Exception:
-            # Some Bedrock/Mantle models reject response_format.
-            if response_format is not None:
-                logger.warning("Retrying chat without response_format")
-                kwargs.pop("response_format", None)
-                response = self.client.chat.completions.create(**kwargs)
-            else:
-                raise
+        response = self._create(**kwargs)
 
         message = response.choices[0].message
         content = message.content or ""
@@ -77,6 +69,34 @@ class LLMClient:
                 or ""
             )
         return _strip_thinking_leak(str(content).strip())
+
+    def _create(self, **kwargs: Any) -> Any:
+        """Create a chat completion, adapting params newer OpenAI models reject."""
+        try:
+            return self.client.chat.completions.create(**kwargs)
+        except Exception as exc:
+            msg = str(exc).lower()
+            # Newer OpenAI models want max_completion_tokens instead of max_tokens.
+            if "max_tokens" in kwargs and "max_completion_tokens" in msg:
+                logger.warning("Retrying chat with max_completion_tokens")
+                adapted = dict(kwargs)
+                adapted["max_completion_tokens"] = adapted.pop("max_tokens")
+                try:
+                    return self.client.chat.completions.create(**adapted)
+                except Exception as exc2:
+                    msg2 = str(exc2).lower()
+                    # Some reasoning models also reject custom temperature.
+                    if "temperature" in adapted and "temperature" in msg2:
+                        adapted.pop("temperature", None)
+                        return self.client.chat.completions.create(**adapted)
+                    raise
+            # Some Bedrock/Mantle models reject response_format.
+            if kwargs.get("response_format") is not None:
+                logger.warning("Retrying chat without response_format")
+                adapted = dict(kwargs)
+                adapted.pop("response_format", None)
+                return self.client.chat.completions.create(**adapted)
+            raise
 
     def chat_json(
         self,
