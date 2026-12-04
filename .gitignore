@@ -47,12 +47,17 @@ uploads/
 .tmp/
 *.log
 data/processed/
+data/
 models/cache/
 backend/uploads/
 backend/data/*.sqlite3
 backend/data/*.sqlite
 backend/data/cuad_eval_w*.sqlite3
 *.sqlite3
+
+# Local scratch / backups
+Untitled
+*.bak
 
 # Large datasets (keep eval outputs)
 test/cuad/**/*.pdf
