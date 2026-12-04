@@ -25,6 +25,7 @@
   --shadow-soft: 0 18px 50px color-mix(in srgb, var(--ink) 8%, transparent);
   --topbar-h: 64px;
   --assistant-w: 400px;
+  --drawer-w: 300px;
   --navy: #0a0d21;
   --blue: #3d43f9;
   --blue-soft: #eef0ff;
@@ -321,16 +322,22 @@ html, body {
 .workspace {
   flex: 1; min-height: 0; display: grid;
   grid-template-columns: minmax(0, 1fr) var(--assistant-w);
+  transition: margin-left 0.32s var(--ease);
 }
 .main {
   min-width: 0; min-height: 0; overflow: auto;
   padding: var(--s5) clamp(1rem, 3vw, 2.5rem) 3rem;
 }
 
+/* Desktop: drawer pushes workspace instead of covering upload/hero */
+.app.drawer-open .workspace {
+  margin-left: calc(var(--drawer-w) + 16px);
+}
+
 /* ========== DRAWER (matched to Ponyo copilot card) ========== */
 .drawer-backdrop {
   position: fixed; top: var(--topbar-h); left: 0; right: 0; bottom: 0; z-index: 40;
-  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  background: transparent;
   opacity: 0; transition: opacity 0.28s var(--ease); pointer-events: none;
 }
 .drawer-backdrop.is-open {
@@ -339,7 +346,8 @@ html, body {
 .drawer {
   position: fixed;
   top: calc(var(--topbar-h) + 8px); left: 8px; bottom: 8px; z-index: 50;
-  width: min(300px, calc(100vw - 16px));
+  width: var(--drawer-w);
+  max-width: calc(100vw - 16px);
   height: auto;
   background:
     radial-gradient(120% 80% at 0% 0%, #e7edff 0%, transparent 52%),
@@ -362,7 +370,8 @@ html, body {
   padding: 2px 4px 2px 6px;
 }
 .drawer-head h2 {
-  margin: 0; font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; color: #0f172a;
+  margin: 0; font-size: 0.92rem; font-weight: 500; letter-spacing: -0.01em;
+  color: #334155;
 }
 .drawer .icon-btn {
   color: #64748b; border-radius: 12px; width: 34px; height: 34px;
@@ -374,7 +383,8 @@ html, body {
 .drawer .btn.drawer-new,
 .drawer-new {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-  border: 0; border-radius: 16px; padding: 0.75rem 1rem; font-weight: 650;
+  border: 0; border-radius: 16px; padding: 0.75rem 1rem; font-weight: 500;
+  letter-spacing: 0.01em;
   background: #2f9d5b; color: #fff;
   box-shadow: 0 10px 24px rgba(47, 157, 91, 0.28);
 }
@@ -387,11 +397,11 @@ html, body {
 }
 .drawer-section { padding: 2px 6px; }
 .drawer-section-label {
-  margin: 0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
-  color: #9ca3af; font-weight: 600;
+  margin: 0; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #9ca3af; font-weight: 500;
 }
 .drawer .linkish {
-  color: var(--blue); font-size: 12px; font-weight: 650; border: 0; background: transparent;
+  color: var(--blue); font-size: 12px; font-weight: 500; border: 0; background: transparent;
 }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .docs {
@@ -417,11 +427,14 @@ html, body {
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1), inset 3px 0 0 var(--blue);
 }
 .doc strong {
-  display: block; font-size: 12.5px; font-weight: 650; margin-bottom: 0.15rem;
-  color: #1e3a5f; letter-spacing: -0.01em;
+  display: block; font-size: 12.5px; font-weight: 500; margin-bottom: 0.2rem;
+  color: #334155; letter-spacing: 0.005em; line-height: 1.35;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
-.doc small { color: #9ca3af; font-size: 11px; line-height: 1.35; font-weight: 400; }
+.doc small { color: #94a3b8; font-size: 11px; line-height: 1.4; font-weight: 400; }
+.doc-when { color: #64748b; font-weight: 500; }
 .drawer-empty {
   padding: 0.85rem 0.9rem; font-size: 12.5px; color: #9ca3af;
   background: rgba(255, 255, 255, 0.7); border-radius: 14px;
@@ -797,19 +810,19 @@ html, body {
 .empty-copy { margin: 0 auto; max-width: 42ch; }
 
 /* ========== ASSISTANT / CHAT (CCMS Copilot panel) ========== */
-.assistant {
+aside.assistant {
   min-height: 0; display: flex; flex-direction: column; position: relative;
   padding: 8px 8px 8px 0;
 }
-.assistant.is-collapsed { width: 48px; padding-right: 0; }
-.assistant.is-collapsed .assistant-body { display: none; }
+aside.assistant.is-collapsed { width: 48px; padding-right: 0; }
+aside.assistant.is-collapsed .assistant-body { display: none; }
 .assistant-toggle {
   position: absolute; top: 1.1rem; left: -6px; z-index: 5; width: 28px; height: 28px;
   border-radius: 999px; border: 1px solid var(--line); background: white; color: var(--ink);
   display: grid; place-items: center; cursor: pointer;
   box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
 }
-.assistant.is-collapsed .assistant-toggle svg { transform: rotate(180deg); }
+aside.assistant.is-collapsed .assistant-toggle svg { transform: rotate(180deg); }
 .assistant-body.copilot {
   flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
   border-radius: 28px;
@@ -925,14 +938,15 @@ html, body {
 .step-icon.purple { color: #7c5cbf; }
 .chat {
   flex: 1; overflow: auto; padding: 8px 16px; display: flex; flex-direction: column;
-  gap: 8px; min-height: 0;
+  gap: 10px; min-height: 0;
 }
 .chat[hidden] { display: none !important; }
 .bubble {
   max-width: 94%; padding: 10px 12px; border-radius: 14px; font-size: 13px;
   line-height: 1.55; word-break: break-word;
+  flex: 0 0 auto; min-height: auto; position: relative;
 }
-.bubble.assistant { background: #fff; color: #0f172a; align-self: flex-start; }
+.bubble.bot { background: #fff; color: #0f172a; align-self: flex-start; }
 .bubble.user {
   background: var(--navy); color: #fff; align-self: flex-end;
   white-space: pre-wrap;
@@ -988,7 +1002,7 @@ html, body {
 }
 .typing {
   display: inline-flex; gap: 4px; padding: 10px 12px; background: #fff;
-  border-radius: 14px; align-self: flex-start;
+  border-radius: 14px; align-self: flex-start; flex: 0 0 auto;
 }
 .typing i {
   width: 5px; height: 5px; border-radius: 50%; background: var(--blue);
@@ -1225,11 +1239,11 @@ html, body {
 
 @media (max-width: 1024px) {
   .workspace { grid-template-columns: 1fr; }
-  .assistant {
+  aside.assistant {
     position: fixed; right: 0; top: var(--topbar-h); bottom: 0; width: min(400px, 94vw);
     z-index: 30; box-shadow: var(--shadow-soft); transform: translateX(105%); transition: transform 0.28s ease;
   }
-  .assistant.is-open-mobile { transform: translateX(0); }
+  aside.assistant.is-open-mobile { transform: translateX(0); }
   .assistant-toggle { display: none; }
   .assistant-fab { display: inline-grid; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1248,6 +1262,15 @@ html, body {
   .clause-body { padding: 0.95rem 1rem 1.1rem; }
   .clause-head { flex-direction: column; align-items: stretch; }
   .clause-original-btn { align-self: flex-start; }
+
+  /* Mobile: overlay drawer (push would crush the stage) */
+  .app.drawer-open .workspace { margin-left: 0; }
+  .drawer-backdrop {
+    background: color-mix(in srgb, var(--ink) 28%, transparent);
+  }
+  .drawer {
+    width: min(300px, calc(100vw - 16px));
+  }
 }
 @media (max-width: 640px) {
   .options-grid { grid-template-columns: 1fr; }

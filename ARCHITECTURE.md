@@ -23,55 +23,11 @@ orchestrator (`DocumentPipeline`) over modular `core/` packages.
 
 ## System overview
 
-```mermaid
-flowchart TB
-  subgraph Client
-    UI["frontend/<br/>HTML · CSS · JS · assets"]
-  end
-
-  subgraph Process["uvicorn · app.main:app"]
-    API["FastAPI routers<br/>/health · /documents · /ask · /api"]
-    Static["StaticFiles<br/>/ · /css · /js · /assets"]
-    Pipe["DocumentPipeline<br/>app/services/pipeline.py"]
-  end
-
-  subgraph Core["app/core/*"]
-    Ext["extraction"]
-    Chunk["chunking"]
-    Cls["classification"]
-    Facts["facts"]
-    Emb["embeddings"]
-    Ret["retrieval"]
-    QA["qa"]
-    Sum["summarization"]
-    Store["storage"]
-    Rep["reporting"]
-  end
-
-  subgraph Data
-    PG[("Postgres + pgvector<br/>or SQLite fallback")]
-    Disk[("uploads/")]
-  end
-
-  subgraph Cloud
-    LLM["LLM<br/>OpenAI gpt-5.4-mini"]
-    Titan["Embeddings<br/>Titan V2 / hash"]
-    OCR["OCR<br/>Sarvam · Tesseract"]
-  end
-
-  UI --> Static
-  UI --> API
-  API --> Pipe
-  Pipe --> Ext & Chunk & Cls & Facts & Emb & Ret & QA & Sum & Store & Rep
-  Ext --> OCR
-  Emb --> Titan
-  QA --> LLM
-  Facts --> LLM
-  Ret --> LLM
-  Store --> PG
-  Pipe --> Disk
-  Rep --> Disk
-```
+DocIntel is a **FastAPI + static UI** stack. One process serves the workstation
+and the API. Ingest, Q&amp;A, clause reports, and PDF export share a single
+orchestrator (`DocumentPipeline`) over modular `core/` packages. See the
+**Ingest** sequence below for the end-to-end request lifecycle used in the
+project report.
 
 ---
 

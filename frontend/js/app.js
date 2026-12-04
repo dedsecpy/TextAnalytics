@@ -228,7 +228,7 @@
     }
 
     const row = document.createElement("div");
-    row.className = "bubble assistant";
+    row.className = "bubble bot";
     row.innerHTML = `<div class="prose">${formatChatMarkdown(result.answer || "")}</div>${details}`;
     els.chatThread.appendChild(row);
     scrollChatToEnd();
@@ -428,6 +428,7 @@
     els.drawer.hidden = false;
     els.drawerBackdrop.hidden = false;
     els.drawer.classList.add("is-mounted");
+    els.app?.classList.add("drawer-open");
     requestAnimationFrame(() => {
       els.drawer.classList.add("is-open");
       els.drawerBackdrop.classList.add("is-open");
@@ -438,6 +439,7 @@
   function closeDrawer() {
     els.drawer.classList.remove("is-open");
     els.drawerBackdrop.classList.remove("is-open");
+    els.app?.classList.remove("drawer-open");
     els.menuBtn.setAttribute("aria-expanded", "false");
     setTimeout(() => {
       if (!els.drawer.classList.contains("is-open")) {
@@ -828,6 +830,23 @@
     });
   }
 
+  function formatRelativeTime(value) {
+    if (!value) return "";
+    const then = new Date(value);
+    if (Number.isNaN(then.getTime())) return "";
+    const sec = Math.max(0, Math.round((Date.now() - then.getTime()) / 1000));
+    if (sec < 45) return "just now";
+    const min = Math.round(sec / 60);
+    if (min < 60) return min === 1 ? "1 min ago" : `${min} mins ago`;
+    const hr = Math.round(min / 60);
+    if (hr < 24) return hr === 1 ? "1 hr ago" : `${hr} hrs ago`;
+    const day = Math.round(hr / 24);
+    if (day < 7) return day === 1 ? "1 day ago" : `${day} days ago`;
+    const week = Math.round(day / 7);
+    if (week < 5) return week === 1 ? "1 week ago" : `${week} weeks ago`;
+    return then.toLocaleDateString(undefined, { day: "numeric", month: "short", year: then.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined });
+  }
+
   async function loadDocuments(activeId) {
     els.docList.innerHTML = `<li class="skeleton" aria-hidden="true"><div class="skel"></div><div class="skel" style="width:60%"></div></li>`;
     try {
@@ -844,9 +863,11 @@
         btn.className = "doc";
         btn.setAttribute("role", "option");
         btn.setAttribute("aria-selected", activeId && doc.id === activeId ? "true" : "false");
-        btn.title = doc.filename || "";
+        const when = formatRelativeTime(doc.created_at);
+        const absolute = doc.created_at ? new Date(doc.created_at).toLocaleString() : "";
+        btn.title = absolute ? `${doc.filename || ""} · ${absolute}` : (doc.filename || "");
         btn.innerHTML = `<strong>${escapeHtml(doc.filename)}</strong>
-          <small>${escapeHtml(doc.status)} · ${doc.page_count ?? 0} pages</small>`;
+          <small>${escapeHtml(doc.status)} · ${doc.page_count ?? 0} pages${when ? ` · <span class="doc-when">${escapeHtml(when)}</span>` : ""}</small>`;
         btn.addEventListener("click", async () => {
           els.documentId.value = doc.id;
           els.docList.querySelectorAll(".doc").forEach((n) => n.setAttribute("aria-selected", "false"));
