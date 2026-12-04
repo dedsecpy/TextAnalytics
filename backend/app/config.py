@@ -90,7 +90,14 @@ class Settings(BaseSettings):
         return bool(self.database_url) and "YOUR_PASSWORD" not in self.database_url
 
     def has_llm(self) -> bool:
-        return bool(self.llm_api_key) and self.llm_api_key != "your_llm_api_key"
+        key = (self.llm_api_key or "").strip()
+        placeholders = {
+            "",
+            "your_llm_api_key",
+            "PASTE_OPENAI_API_KEY_HERE",
+            "PASTE_YOUR_API_KEY_HERE",
+        }
+        return key not in placeholders and not key.startswith("PASTE_")
 
     def has_sarvam(self) -> bool:
         return bool(self.sarvam_api_key) and self.sarvam_api_key != "your_sarvam_api_key"
