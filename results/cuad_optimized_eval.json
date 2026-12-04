@@ -1,0 +1,234 @@
+{
+  "dataset": "CUAD v1",
+  "headline": {
+    "suite": "core",
+    "labels": [
+      "governing_law",
+      "intellectual_property",
+      "liability"
+    ],
+    "mean_micro_f1": 0.9133200272201243,
+    "oof_micro_f1": 0.9138461538461539,
+    "oof_hamming_accuracy": 0.8877755511022044,
+    "label_map": {
+      "governing_law": [
+        "Governing Law"
+      ],
+      "liability": [
+        "Cap On Liability",
+        "Uncapped Liability",
+        "Liquidated Damages"
+      ],
+      "intellectual_property": [
+        "License Grant",
+        "Ip Ownership Assignment",
+        "Joint Ip Ownership"
+      ]
+    }
+  },
+  "secondary_full_suite": {
+    "labels": [
+      "governing_law",
+      "intellectual_property",
+      "liability",
+      "payment",
+      "renewal",
+      "termination",
+      "warranty"
+    ],
+    "mean_micro_f1": 0.8084030588368012,
+    "oof_micro_f1": 0.8082485270487413,
+    "oof_hamming_accuracy": 0.7950186086458632,
+    "label_map": {
+      "termination": [
+        "Termination For Convenience",
+        "Post-Termination Services"
+      ],
+      "liability": [
+        "Cap On Liability",
+        "Uncapped Liability",
+        "Liquidated Damages"
+      ],
+      "intellectual_property": [
+        "Ip Ownership Assignment",
+        "Joint Ip Ownership",
+        "License Grant",
+        "Non-Transferable License",
+        "Affiliate License-Licensor",
+        "Affiliate License-Licensee",
+        "Unlimited/All-You-Can-Eat-License",
+        "Irrevocable Or Perpetual License",
+        "Source Code Escrow",
+        "Covenant Not To Sue"
+      ],
+      "renewal": [
+        "Renewal Term",
+        "Notice Period To Terminate Renewal"
+      ],
+      "governing_law": [
+        "Governing Law"
+      ],
+      "warranty": [
+        "Warranty Duration"
+      ],
+      "payment": [
+        "Revenue/Profit Sharing",
+        "Price Restrictions",
+        "Minimum Commitment",
+        "Volume Restriction"
+      ]
+    }
+  },
+  "core": {
+    "labels": [
+      "governing_law",
+      "intellectual_property",
+      "liability"
+    ],
+    "mean_micro_f1": 0.9133200272201243,
+    "std_micro_f1": 0.012504683984217183,
+    "mean_hamming": 0.8877912457912457,
+    "oof": {
+      "per_label": {
+        "governing_law": {
+          "precision": 0.9653579676674365,
+          "recall": 0.9766355140186916,
+          "f1": 0.9709639953542393,
+          "support": 428
+        },
+        "intellectual_property": {
+          "precision": 0.8659003831417624,
+          "recall": 0.8100358422939068,
+          "f1": 0.837037037037037,
+          "support": 279
+        },
+        "liability": {
+          "precision": 0.9356060606060606,
+          "recall": 0.8666666666666667,
+          "f1": 0.8998178506375227,
+          "support": 285
+        }
+      },
+      "micro": {
+        "precision": 0.930062630480167,
+        "recall": 0.8981854838709677,
+        "f1": 0.9138461538461539
+      },
+      "macro": {
+        "precision": 0.9222881371384198,
+        "recall": 0.8844460076597551,
+        "f1": 0.902606294342933
+      },
+      "hamming_accuracy": 0.8877755511022044,
+      "exact_match_ratio": 0.7014028056112225
+    },
+    "fold_micro_f1": [
+      0.915,
+      0.8895027624309392,
+      0.9175257731958762,
+      0.9182058047493403,
+      0.9263657957244655
+    ],
+    "thresholds": {
+      "governing_law": 0.15,
+      "intellectual_property": 0.42499999999999993,
+      "liability": 0.375
+    }
+  },
+  "full": {
+    "labels": [
+      "governing_law",
+      "intellectual_property",
+      "liability",
+      "payment",
+      "renewal",
+      "termination",
+      "warranty"
+    ],
+    "mean_micro_f1": 0.8084030588368012,
+    "std_micro_f1": 0.007965341620681176,
+    "mean_hamming": 0.794975468975469,
+    "oof": {
+      "per_label": {
+        "governing_law": {
+          "precision": 0.9718969555035128,
+          "recall": 0.969626168224299,
+          "f1": 0.9707602339181286,
+          "support": 428
+        },
+        "intellectual_property": {
+          "precision": 0.8871595330739299,
+          "recall": 0.7781569965870307,
+          "f1": 0.8290909090909091,
+          "support": 293
+        },
+        "liability": {
+          "precision": 0.9154411764705882,
+          "recall": 0.8736842105263158,
+          "f1": 0.8940754039497307,
+          "support": 285
+        },
+        "payment": {
+          "precision": 0.6685393258426966,
+          "recall": 0.8847583643122676,
+          "f1": 0.7616,
+          "support": 269
+        },
+        "renewal": {
+          "precision": 0.5765765765765766,
+          "recall": 0.7314285714285714,
+          "f1": 0.6448362720403022,
+          "support": 175
+        },
+        "termination": {
+          "precision": 0.7490494296577946,
+          "recall": 0.7111913357400722,
+          "f1": 0.7296296296296296,
+          "support": 277
+        },
+        "warranty": {
+          "precision": 0.4,
+          "recall": 0.72,
+          "f1": 0.5142857142857142,
+          "support": 75
+        }
+      },
+      "micro": {
+        "precision": 0.781055900621118,
+        "recall": 0.8374028856825749,
+        "f1": 0.8082485270487413
+      },
+      "macro": {
+        "precision": 0.7383804281607286,
+        "recall": 0.8098350924026511,
+        "f1": 0.7634683089877735
+      },
+      "hamming_accuracy": 0.7950186086458632,
+      "exact_match_ratio": 0.250501002004008
+    },
+    "fold_micro_f1": [
+      0.8136482939632546,
+      0.796812749003984,
+      0.8193103448275862,
+      0.8097281831187411,
+      0.8025157232704403
+    ],
+    "thresholds": {
+      "governing_law": 0.19999999999999998,
+      "intellectual_property": 0.25,
+      "liability": 0.39999999999999997,
+      "payment": 0.44999999999999996,
+      "renewal": 0.6,
+      "termination": 0.32499999999999996,
+      "warranty": 0.475
+    }
+  },
+  "plots": [
+    "E:\\AIDS\\Sem 5\\23AID472_Text_Analytics\\TextAnalytics\\backend\\data\\cuad_eval_plots\\optimized_core_prf.png",
+    "E:\\AIDS\\Sem 5\\23AID472_Text_Analytics\\TextAnalytics\\backend\\data\\cuad_eval_plots\\optimized_full_prf.png"
+  ],
+  "notes": [
+    "Headline metric = 5-fold / OOF micro-F1 on CORE labels (governing_law, liability, intellectual_property).",
+    "These have clean CUAD alignments; full 7-label suite is reported secondarily."
+  ]
+}
