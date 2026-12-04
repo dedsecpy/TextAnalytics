@@ -1,19 +1,74 @@
 (() => {
   const apiBase = () => (window.DOCINTEL_API_BASE || "").replace(/\/$/, "");
+  const UPLOAD_MS = 2500;
+  const SPLASH = { orbitMs: 2800, absorbMs: 1200, morphMs: 2000, holdMs: 1100 };
+  const ANALYZE_MIN_MS = 1200;
+  const LURE_LINES = [
+    "Ask me about termination…",
+    "What’s the liability cap?",
+    "Who can assign this agreement?",
+    "Is there a notice period?",
+    "Wave me over — I’m ready.",
+  ];
+  const ANALYZE_PHRASES = [
+    "Reading pages…",
+    "Mapping document structure…",
+    "Extracting clauses…",
+    "Classifying obligations…",
+    "Verifying facts…",
+    "Cross-checking mentions…",
+    "Preparing your report…",
+  ];
+  const TUTORIAL = [
+    {
+      title: "Open the library",
+      copy: "The menu holds indexed contracts and lets you start a fresh analysis anytime.",
+    },
+    {
+      title: "Drop a contract",
+      copy: "Upload a PDF, DOCX, TXT, or image. We’ll hold the file while a short polish pass runs.",
+    },
+    {
+      title: "Submit to analyze",
+      copy: "When Submit appears, send the document. Watch the lab extract clauses and verify facts.",
+    },
+    {
+      title: "Ask the companion",
+      copy: "Your AI assistant lives on the right. The little bot waves when it’s ready for a question.",
+    },
+  ];
 
   const els = {
-    healthPill: document.getElementById("healthPill"),
+    splash: document.getElementById("splash"),
+    splashSkip: document.getElementById("splashSkip"),
+    splashProgressFill: document.getElementById("splashProgressFill"),
+    app: document.getElementById("app"),
+    menuBtn: document.getElementById("menuBtn"),
+    drawer: document.getElementById("drawer"),
+    drawerBackdrop: document.getElementById("drawerBackdrop"),
+    drawerClose: document.getElementById("drawerClose"),
+    newAnalysisBtn: document.getElementById("newAnalysisBtn"),
+    helpBtn: document.getElementById("helpBtn"),
+    stageUpload: document.getElementById("stageUpload"),
+    stageResults: document.getElementById("stageResults"),
     dropzone: document.getElementById("dropzone"),
     fileInput: document.getElementById("fileInput"),
     fileName: document.getElementById("fileName"),
+    uploadProgress: document.getElementById("uploadProgress"),
+    progressLabel: document.getElementById("progressLabel"),
+    progressPct: document.getElementById("progressPct"),
+    progressBar: document.getElementById("progressBar"),
+    progressFill: document.getElementById("progressFill"),
+    ingestBtn: document.getElementById("ingestBtn"),
     documentType: document.getElementById("documentType"),
     ocrLanguage: document.getElementById("ocrLanguage"),
     forceOcr: document.getElementById("forceOcr"),
-    ingestBtn: document.getElementById("ingestBtn"),
     ingestFeedback: document.getElementById("ingestFeedback"),
     refreshDocsBtn: document.getElementById("refreshDocsBtn"),
     docList: document.getElementById("docList"),
     documentId: document.getElementById("documentId"),
+    resultsTitle: document.getElementById("resultsTitle"),
+    analyzeAnotherBtn: document.getElementById("analyzeAnotherBtn"),
     question: document.getElementById("question"),
     askBtn: document.getElementById("askBtn"),
     clauseBtn: document.getElementById("clauseBtn"),
@@ -35,12 +90,33 @@
     factTable: document.getElementById("factTable"),
     sourcesWrap: document.getElementById("sourcesWrap"),
     sourcesList: document.getElementById("sourcesList"),
+    assistant: document.getElementById("assistant"),
+    assistantToggle: document.getElementById("assistantToggle"),
+    assistantFab: document.getElementById("assistantFab"),
+    bot: document.getElementById("bot"),
+    botLure: document.getElementById("botLure"),
+    tutorial: document.getElementById("tutorial"),
+    tutorialStepLabel: document.getElementById("tutorialStepLabel"),
+    tutorialTitle: document.getElementById("tutorialTitle"),
+    tutorialCopy: document.getElementById("tutorialCopy"),
+    tutorialSkip: document.getElementById("tutorialSkip"),
+    tutorialNext: document.getElementById("tutorialNext"),
+    analyzeOverlay: document.getElementById("analyzeOverlay"),
+    analyzePhrase: document.getElementById("analyzePhrase"),
   };
 
   let selectedFile = null;
   let latestAnalysis = null;
+  let stage = "splash";
+  let tutorialIndex = 0;
+  let uploadTimer = null;
+  let splashTimers = [];
+  let lureTimer = null;
+  let analyzePhraseTimer = null;
+  let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function setLive(el, message, kind = "") {
+    if (!el) return;
     el.textContent = message || "";
     el.classList.remove("is-ok", "is-error");
     if (kind === "ok") el.classList.add("is-ok");
@@ -68,6 +144,217 @@
     return data;
   }
 
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function setStage(next) {
+    stage = next;
+    const upload = next === "idle_upload" || next === "uploading" || next === "ready_submit";
+    els.stageUpload.hidden = !upload;
+    els.stageResults.hidden = next !== "results";
+    if (next === "results") {
+      startLure();
+      els.bot.classList.add("is-luring");
+    } else {
+      stopLure();
+      els.bot.classList.remove("is-luring");
+    }
+  }
+
+  function clearSplashTimers() {
+    splashTimers.forEach((id) => clearTimeout(id));
+    splashTimers = [];
+  }
+
+  function splashAfter(ms, fn) {
+    splashTimers.push(setTimeout(fn, ms));
+  }
+
+  function setSplashProgress(pct) {
+    if (els.splashProgressFill) els.splashProgressFill.style.width = `${pct}%`;
+  }
+
+  function setSplashPhase(phase) {
+    if (phase === "phase-absorb") {
+      els.splash.classList.add("phase-absorb");
+      return;
+    }
+    els.splash.classList.remove("phase-orbit", "phase-absorb", "phase-morph");
+    if (phase) els.splash.classList.add(phase);
+  }
+
+  function finishSplash() {
+    clearSplashTimers();
+    setSplashProgress(100);
+    els.splash.classList.add("is-done");
+    els.app.hidden = false;
+    setTimeout(() => {
+      els.splash.hidden = true;
+    }, reducedMotion ? 0 : 560);
+    setStage("idle_upload");
+    if (!sessionStorage.getItem("docintel_tutorial_seen")) openTutorial(0);
+  }
+
+  function startSplash() {
+    clearSplashTimers();
+    if (reducedMotion) {
+      setSplashPhase("phase-morph");
+      setSplashProgress(100);
+      splashAfter(700, finishSplash);
+      return;
+    }
+    const total = SPLASH.orbitMs + SPLASH.absorbMs + SPLASH.morphMs + SPLASH.holdMs;
+    setSplashProgress(0);
+    setSplashPhase("phase-orbit");
+    requestAnimationFrame(() => setSplashProgress(22));
+    splashAfter(SPLASH.orbitMs, () => {
+      setSplashPhase("phase-absorb");
+      setSplashProgress(52);
+    });
+    splashAfter(SPLASH.orbitMs + SPLASH.absorbMs, () => {
+      setSplashPhase("phase-morph");
+      setSplashProgress(82);
+    });
+    splashAfter(SPLASH.orbitMs + SPLASH.absorbMs + SPLASH.morphMs, () => setSplashProgress(100));
+    splashAfter(total, finishSplash);
+  }
+
+  function openTutorial(index = 0) {
+    tutorialIndex = index;
+    renderTutorial();
+    els.tutorial.hidden = false;
+  }
+
+  function closeTutorial(markSeen = true) {
+    els.tutorial.hidden = true;
+    if (markSeen) sessionStorage.setItem("docintel_tutorial_seen", "1");
+  }
+
+  function renderTutorial() {
+    const step = TUTORIAL[tutorialIndex];
+    els.tutorialStepLabel.textContent = `Step ${tutorialIndex + 1} of ${TUTORIAL.length}`;
+    els.tutorialTitle.textContent = step.title;
+    els.tutorialCopy.textContent = step.copy;
+    els.tutorialNext.textContent = tutorialIndex === TUTORIAL.length - 1 ? "Got it" : "Next";
+  }
+
+  function openDrawer() {
+    els.drawer.hidden = false;
+    els.drawer.classList.add("is-mounted");
+    els.drawerBackdrop.hidden = false;
+    requestAnimationFrame(() => els.drawer.classList.add("is-open"));
+    els.menuBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closeDrawer() {
+    els.drawer.classList.remove("is-open");
+    els.menuBtn.setAttribute("aria-expanded", "false");
+    setTimeout(() => {
+      if (!els.drawer.classList.contains("is-open")) {
+        els.drawerBackdrop.hidden = true;
+        els.drawer.classList.remove("is-mounted");
+        els.drawer.hidden = true;
+      }
+    }, 280);
+  }
+
+  function startLure() {
+    stopLure();
+    let i = 0;
+    const tick = () => {
+      els.botLure.classList.add("is-swap");
+      setTimeout(() => {
+        els.botLure.textContent = LURE_LINES[i % LURE_LINES.length];
+        els.botLure.classList.remove("is-swap");
+        i += 1;
+      }, 280);
+    };
+    tick();
+    lureTimer = setInterval(tick, 3200);
+  }
+
+  function stopLure() {
+    if (lureTimer) {
+      clearInterval(lureTimer);
+      lureTimer = null;
+    }
+  }
+
+  function resetUploadUi() {
+    selectedFile = null;
+    els.fileInput.value = "";
+    els.fileName.textContent = "Drop your document here";
+    els.uploadProgress.hidden = true;
+    els.progressFill.style.width = "0%";
+    els.progressPct.textContent = "0%";
+    els.progressBar.setAttribute("aria-valuenow", "0");
+    els.ingestBtn.hidden = true;
+    els.ingestBtn.disabled = true;
+    setLive(els.ingestFeedback, "");
+    if (uploadTimer) {
+      clearInterval(uploadTimer);
+      uploadTimer = null;
+    }
+  }
+
+  function startUploadProgress(file) {
+    selectedFile = file;
+    els.fileName.textContent = file.name;
+    els.uploadProgress.hidden = false;
+    els.ingestBtn.hidden = true;
+    els.ingestBtn.disabled = true;
+    setLive(els.ingestFeedback, "");
+    setStage("uploading");
+    const start = performance.now();
+    els.progressLabel.textContent = `Securing ${file.name}`;
+    if (uploadTimer) clearInterval(uploadTimer);
+    const tick = () => {
+      const t = Math.min(1, (performance.now() - start) / UPLOAD_MS);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const pct = Math.round(eased * 100);
+      els.progressFill.style.width = `${pct}%`;
+      els.progressPct.textContent = `${pct}%`;
+      els.progressBar.setAttribute("aria-valuenow", String(pct));
+      if (t < 0.35) els.progressLabel.textContent = "Reading file signature…";
+      else if (t < 0.7) els.progressLabel.textContent = "Staging for analysis…";
+      else els.progressLabel.textContent = "Ready to submit";
+      if (t >= 1) {
+        clearInterval(uploadTimer);
+        uploadTimer = null;
+        els.ingestBtn.hidden = false;
+        els.ingestBtn.disabled = false;
+        setStage("ready_submit");
+        setLive(els.ingestFeedback, "File ready — hit Submit to analyze.", "ok");
+      }
+    };
+    tick();
+    uploadTimer = setInterval(tick, 32);
+  }
+
+  function showAnalyzeTheater() {
+    els.analyzeOverlay.hidden = false;
+    let i = 0;
+    els.analyzePhrase.textContent = ANALYZE_PHRASES[0];
+    if (analyzePhraseTimer) clearInterval(analyzePhraseTimer);
+    analyzePhraseTimer = setInterval(() => {
+      i = (i + 1) % ANALYZE_PHRASES.length;
+      els.analyzePhrase.textContent = ANALYZE_PHRASES[i];
+    }, 900);
+  }
+
+  function hideAnalyzeTheater() {
+    els.analyzeOverlay.hidden = true;
+    if (analyzePhraseTimer) {
+      clearInterval(analyzePhraseTimer);
+      analyzePhraseTimer = null;
+    }
+  }
+
   function switchTab(name) {
     document.querySelectorAll(".tab").forEach((tab) => {
       const active = tab.dataset.tab === name;
@@ -81,26 +368,21 @@
     });
   }
 
-  async function checkHealth() {
-    try {
-      const health = await api("/health");
-      els.healthPill.textContent = [
-        "API online",
-        health.embedding_provider,
-        health.llm_configured ? "LLM" : "no LLM",
-        health.database_configured ? "DB" : "local",
-      ].join(" · ");
-      els.healthPill.className = "health is-ok";
-    } catch (err) {
-      els.healthPill.textContent = `API offline: ${err.message}`;
-      els.healthPill.className = "health is-bad";
-    }
+  function goNewAnalysis() {
+    resetUploadUi();
+    setStage("idle_upload");
+    closeDrawer();
+    els.answerCard.hidden = true;
+    els.agentWrap.hidden = true;
+    els.sourcesWrap.hidden = true;
+    setLive(els.askFeedback, "");
+    els.documentId.value = "";
   }
 
   function bindUpload() {
     els.fileInput.addEventListener("change", () => {
-      selectedFile = els.fileInput.files?.[0] || null;
-      els.fileName.textContent = selectedFile ? selectedFile.name : "PDF, DOCX, TXT, or image…";
+      const file = els.fileInput.files?.[0];
+      if (file) startUploadProgress(file);
     });
     ["dragenter", "dragover"].forEach((evt) => {
       els.dropzone.addEventListener(evt, (e) => {
@@ -116,9 +398,7 @@
     });
     els.dropzone.addEventListener("drop", (e) => {
       const file = e.dataTransfer?.files?.[0];
-      if (!file) return;
-      selectedFile = file;
-      els.fileName.textContent = file.name;
+      if (file) startUploadProgress(file);
     });
   }
 
@@ -128,7 +408,9 @@
       return;
     }
     els.ingestBtn.disabled = true;
-    setLive(els.ingestFeedback, "Indexing… extraction, chunking, classification, summaries.");
+    setStage("analyzing");
+    showAnalyzeTheater();
+    const started = performance.now();
     const form = new FormData();
     form.append("file", selectedFile, selectedFile.name);
     form.append("document_type", els.documentType.value);
@@ -136,20 +418,21 @@
     form.append("ocr_language", els.ocrLanguage.value);
     try {
       const result = await api("/documents/ingest", { method: "POST", body: form });
+      const wait = Math.max(0, ANALYZE_MIN_MS - (performance.now() - started));
+      if (wait) await new Promise((r) => setTimeout(r, wait));
       els.documentId.value = result.document?.id || "";
-      setLive(
-        els.ingestFeedback,
-        `Indexed ${result.pages_processed} pages · ${result.chunks_created} chunks · ${result.clauses_found?.length || 0} clause types`,
-        "ok"
-      );
       renderAnalysisFromIngest(result);
       await loadDocuments(result.document?.id);
+      els.resultsTitle.textContent = result.document?.filename || selectedFile.name || "Document ready";
+      hideAnalyzeTheater();
+      setStage("results");
       switchTab("overview");
+      setLive(els.ingestFeedback, "", "ok");
     } catch (err) {
-      setLive(els.ingestFeedback, `${err.message} Check the file and try again.`, "error");
-      els.fileInput.focus();
-    } finally {
+      hideAnalyzeTheater();
+      setStage("ready_submit");
       els.ingestBtn.disabled = false;
+      setLive(els.ingestFeedback, `${err.message} Check the file and try again.`, "error");
     }
   }
 
@@ -229,7 +512,6 @@
     els.overviewEmpty.hidden = !!has;
     els.overviewBody.hidden = !has;
     if (!has) return;
-
     els.overviewLead.textContent = data.overview || "Document indexed.";
     const stats = [
       ["Pages", data.pages_processed ?? 0],
@@ -240,7 +522,6 @@
     els.statGrid.innerHTML = stats
       .map(([label, value]) => `<div class="stat"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`)
       .join("");
-
     const pipe = data.pipeline || {};
     const rows = [
       ["Embedding", `${pipe.embedding_provider || "—"} / ${pipe.embedding_model || "—"}`],
@@ -253,14 +534,11 @@
     els.pipelineKv.innerHTML = rows
       .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd translate="no">${escapeHtml(v)}</dd>`)
       .join("");
-
     const chips = data.clauses_found?.length
       ? data.clauses_found
       : (data.clauses || []).map((c) => c.clause_type);
     els.clauseChips.innerHTML = chips.length
-      ? chips
-          .map((c) => `<span class="chip ready">${escapeHtml(String(c).replaceAll("_", " "))}</span>`)
-          .join("")
+      ? chips.map((c) => `<span class="chip ready">${escapeHtml(String(c).replaceAll("_", " "))}</span>`).join("")
       : `<span class="chip">none detected</span>`;
     if (els.factTable) els.factTable.innerHTML = renderFactRows(data.facts || []);
   }
@@ -283,9 +561,7 @@
         : `<span class="field">No numeric terms in this clause</span>`;
       const section = c.section_title ? ` · ${escapeHtml(c.section_title)}` : "";
       const check = c.summary_check ? `<p class="meta small">${escapeHtml(c.summary_check)}</p>` : "";
-
-      const conf =
-        c.confidence == null ? null : `${Math.round(Number(c.confidence) * 100)}% match`;
+      const conf = c.confidence == null ? null : `${Math.round(Number(c.confidence) * 100)}% match`;
       const article = document.createElement("article");
       article.className = "clause";
       article.innerHTML = `
@@ -315,7 +591,7 @@
       const docs = await api("/documents");
       els.docList.innerHTML = "";
       if (!docs.length) {
-        els.docList.innerHTML = `<li class="muted">No indexed documents yet.</li>`;
+        els.docList.innerHTML = `<li class="muted" style="color:var(--rail-muted)">No indexed documents yet.</li>`;
         return;
       }
       docs.forEach((doc) => {
@@ -331,14 +607,17 @@
           els.documentId.value = doc.id;
           els.docList.querySelectorAll(".doc").forEach((n) => n.setAttribute("aria-selected", "false"));
           btn.setAttribute("aria-selected", "true");
+          els.resultsTitle.textContent = doc.filename || "Document ready";
+          closeDrawer();
           await loadClauseReport(doc.id);
+          setStage("results");
           switchTab("overview");
         });
         li.appendChild(btn);
         els.docList.appendChild(li);
       });
     } catch (err) {
-      els.docList.innerHTML = `<li class="muted">Could not load documents: ${escapeHtml(err.message)}</li>`;
+      els.docList.innerHTML = `<li class="muted" style="color:var(--rail-muted)">Could not load: ${escapeHtml(err.message)}</li>`;
     }
   }
 
@@ -374,33 +653,25 @@
       return;
     }
     els.askBtn.disabled = true;
+    els.bot.classList.remove("is-luring");
     setLive(els.askFeedback, "Retrieving passages and writing answer…");
     try {
-      const body = {
-        question,
-        include_clause_report: true,
-      };
+      const body = { question, include_clause_report: true };
       if (documentId) body.document_id = documentId;
       const result = await api("/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-
       els.answerCard.hidden = false;
       els.answerText.textContent = result.answer || "";
       const metaBits = [
-        result.abstained
-          ? "insufficient evidence"
-          : result.grounded === false
-          ? "unverified"
-          : "grounded & verified",
+        result.abstained ? "insufficient evidence" : result.grounded === false ? "unverified" : "grounded & verified",
         `rounds ${result.retrieval_rounds ?? 0}`,
       ];
       if (result.confidence != null) metaBits.push(`confidence ${Math.round(result.confidence * 100)}%`);
       els.answerMeta.textContent = metaBits.join(" · ");
 
-      // Agentic RAG trace
       const trace = result.agent_trace || [];
       const subs = result.sub_questions || [];
       if (els.agentWrap) {
@@ -451,9 +722,10 @@
         renderOverview(latestAnalysis);
         renderClauses(result.clauses);
       }
-
       setLive(els.askFeedback, "Answer ready.", "ok");
-      switchTab("ask");
+      if (window.matchMedia("(max-width: 1024px)").matches) {
+        els.assistant.classList.add("is-open-mobile");
+      }
     } catch (err) {
       setLive(els.askFeedback, err.message, "error");
     } finally {
@@ -461,24 +733,49 @@
     }
   }
 
-  function escapeHtml(value) {
-    return String(value ?? "")
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;");
-  }
+  els.splashSkip.addEventListener("click", finishSplash);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!els.tutorial.hidden) closeTutorial(true);
+      else if (els.drawer.classList.contains("is-open")) closeDrawer();
+      else if (stage === "splash") finishSplash();
+    }
+  });
 
+  els.menuBtn.addEventListener("click", () => {
+    if (els.drawer.classList.contains("is-open")) closeDrawer();
+    else openDrawer();
+  });
+  els.drawerClose.addEventListener("click", closeDrawer);
+  els.drawerBackdrop.addEventListener("click", closeDrawer);
+  els.newAnalysisBtn.addEventListener("click", goNewAnalysis);
+  els.analyzeAnotherBtn.addEventListener("click", goNewAnalysis);
+  els.refreshDocsBtn.addEventListener("click", () => loadDocuments(els.documentId.value.trim()));
+  els.helpBtn.addEventListener("click", () => openTutorial(0));
+  els.tutorialSkip.addEventListener("click", () => closeTutorial(true));
+  els.tutorialNext.addEventListener("click", () => {
+    if (tutorialIndex >= TUTORIAL.length - 1) closeTutorial(true);
+    else {
+      tutorialIndex += 1;
+      renderTutorial();
+    }
+  });
+  els.assistantToggle.addEventListener("click", () => {
+    const collapsed = els.assistant.classList.toggle("is-collapsed");
+    els.assistantToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  });
+  els.assistantFab?.addEventListener("click", () => {
+    els.assistant.classList.toggle("is-open-mobile");
+  });
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
   els.ingestBtn.addEventListener("click", ingest);
-  els.refreshDocsBtn.addEventListener("click", () => loadDocuments(els.documentId.value.trim()));
   els.askBtn.addEventListener("click", ask);
   els.clauseBtn.addEventListener("click", async () => {
     const id = els.documentId.value.trim();
     if (!id) {
-      setLive(els.askFeedback, "Select an indexed document first.", "error");
+      setLive(els.askFeedback, "Select or submit a document first.", "error");
       return;
     }
     await loadClauseReport(id);
@@ -486,7 +783,6 @@
   });
 
   bindUpload();
-  checkHealth();
   loadDocuments();
-  switchTab("overview");
+  startSplash();
 })();
