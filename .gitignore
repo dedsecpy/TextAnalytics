@@ -51,6 +51,7 @@ models/cache/
 backend/uploads/
 backend/data/*.sqlite3
 backend/data/*.sqlite
+backend/data/cuad_eval_w*.sqlite3
 *.sqlite3
 
 # Large datasets (keep eval outputs)
