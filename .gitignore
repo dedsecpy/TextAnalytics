@@ -53,5 +53,14 @@ backend/data/*.sqlite3
 backend/data/*.sqlite
 *.sqlite3
 
+# Large datasets (keep eval outputs)
+test/cuad/**/*.pdf
+test/cuad/**/*.txt
+test/cuad/**/*.zip
+test/cuad/**/*.xlsx
+test/cuad/**/CUAD_v1.json
+test/cuad/**/master_clauses.csv
+!backend/data/cuad_eval/
+
 # Jupyter
 .ipynb_checkpoints/

@@ -10,8 +10,8 @@ pydantic-settings>=2.6.0
 pypdf>=5.0.0
 python-docx>=1.1.2
 Pillow>=10.4.0
-# Optional local PDF page renderer for Tesseract OCR of individual pages:
-# pymupdf>=1.24.0
+# Local PDF page renderer for per-page OCR fallback:
+pymupdf>=1.24.0
 
 # OCR helpers
 pytesseract>=0.3.13

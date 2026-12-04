@@ -107,10 +107,12 @@ def _extract_pdf(
                 settings=settings,
                 language=ocr_language,
             )
-        except Exception:
-            logger.exception(
-                "Page OCR unavailable for page %s; keeping native text",
+        except Exception as exc:
+            # Expected when PyMuPDF/Tesseract aren't installed — keep native text quietly.
+            logger.warning(
+                "Page OCR unavailable for page %s (%s); keeping native text",
                 page.page_number,
+                type(exc).__name__,
             )
             result.append(page)
             continue
