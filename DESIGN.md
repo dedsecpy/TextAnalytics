@@ -13,11 +13,11 @@ Operate
 |-------|-----|
 | `--bg` | `#E4E7ED` |
 | `--surface` | `#FFFFFF` |
-| `--ink` | `#0E1116` |
+| `--ink` | `#0A0D21` |
 | `--muted` | `#5C6673` |
 | `--line` | `#C5CAD3` |
 | `--rail` | `#111821` |
-| `--accent` | `#234E9B` |
+| `--accent` | `#3D43F9` |
 | `--stamp` | `#C8F135` |
 | `--danger` | `#9B1C1C` |
 | `--ok` | `#1F6B4A` |
@@ -26,7 +26,7 @@ Operate
 **Sora** for all UI. **IBM Plex Mono** only for IDs, scores, page numbers (`tabular-nums`).
 
 ## Layout
-Left rail = library. Main stage = tabs: Overview · Clauses · Ask. Clause view is split: original | plain English.
+Left drawer = library. Main stage = tabs: Overview · Clauses. Ask lives in the **Ponyo** right rail. Clause cards lead with plain English; original excerpt expands on toggle. Results header includes Download PDF.
 
 ## Principles
 - Brand wordmark is the identity hit
