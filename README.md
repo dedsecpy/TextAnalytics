@@ -6,18 +6,18 @@
 
 <div align="center">
 
-# DocIntel
+<img src="frontend/assets/docintel-logo.png" alt="DocIntel." width="280" />
 
 [Install](#install) • [Architecture](ARCHITECTURE.md) • [Product](PRODUCT.md) • [Design](DESIGN.md) • [API](#api)
 
-![Python 3.11+](https://img.shields.io/badge/Python-3.11+-234E9B?style=flat-square&logo=python&logoColor=white)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3D43F9?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![Postgres + pgvector](https://img.shields.io/badge/Postgres-pgvector-336791?style=flat-square&logo=postgresql&logoColor=white)
-![Bedrock](https://img.shields.io/badge/LLM-Bedrock%20Kimi-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white)
+![OpenAI](https://img.shields.io/badge/LLM-gpt--5.4--mini-412991?style=flat-square&logo=openai&logoColor=white)
 
 **Legal document clause extractor, verified fact engine, and grounded Q&amp;A**
 
-*Text Analytics end-semester project — ingest · classify · summarize · ask*
+*Text Analytics end-semester project — ingest · classify · summarize · ask · export*
 
 </div>
 
@@ -42,7 +42,8 @@
 DocIntel is a document-intelligence workstation for contracts (and similar
 semi-structured docs). Upload a PDF, DOCX, TXT, or image; it extracts text
 (native or OCR), builds hierarchical chunks, labels clauses, pulls
-**sentence-scoped verified facts**, and answers questions with citations.
+**sentence-scoped verified facts**, answers questions with citations, and
+exports a branded **PDF summary**.
 
 Its design is guided by these mantras:
 
@@ -50,14 +51,14 @@ Its design is guided by these mantras:
   abstain when retrieval is weak instead of inventing clauses.
 + **Facts over vibes.** Numeric and structured fields (notice periods, caps,
   dates, parties) are extracted at sentence scope, corroborated, and reused
-  by Q&amp;A and clause reports.
+  by Q&amp;A, clause reports, and PDF export.
 + **Close to the metal.** A thin FastAPI shell, a single ingest/query
   pipeline, and static HTML/CSS/JS — no SPA framework tax.
 + **Degrade gracefully.** Missing LLM, OCR, or Postgres still yields a
   usable path (hash embeddings, SQLite fallback, deterministic classifiers).
 
-> Primary jobs: **index a document → select it → ask a grounded question or
-> open a clause report → read answer + sources with page references.**
+> Primary jobs: **index a document → select it → ask (Ponyo rail) or open
+> clauses → download PDF report → read answer + sources with page references.**
 
 See [PRODUCT.md](PRODUCT.md) for users, constraints, and non-goals.
 
@@ -70,24 +71,31 @@ See [PRODUCT.md](PRODUCT.md) for users, constraints, and non-goals.
 - **Clause classification** — curated labels
   (`termination`, `confidentiality`, `liability`, …) with confidence scores.
 - **Verified fact engine** — sentence-scoped values with evidence spans,
-  corroboration, and optional LLM discovery enrichment.
-- **Plain-language clause summaries** — original excerpt beside a verified
-  rewrite (not marketing fluff).
+  corroboration, and optional LLM discovery enrichment
+  (`FACT_LLM_DISCOVERY`).
+- **Plain-language clause summaries** — plain English first; original excerpt
+  on demand; optional LLM rewrites verified before keep
+  (`LLM_PLAIN_SUMMARIES`).
 - **Agentic RAG** — plan → retrieve → reflect → answer → self-verify loop,
-  with a fact-lookup tool and deterministic fallbacks when the LLM is down.
-- **Grounded Q&amp;A** — answers with source chunks, page ranges, and optional
-  clause report payload.
-- **Case-file UI** — left rail library, Overview · Clauses · Ask tabs;
-  cobalt on graphite mist with a chartreuse “ready” stamp
+  with a fact-lookup tool and deterministic fallbacks when the LLM is down
+  (`AGENTIC_RAG`).
+- **Grounded Q&amp;A** — answers with source chunks, page ranges, agent trace,
+  and optional clause/fact payload (`include_clause_report`, default true).
+- **Official PDF report** — `GET /documents/{id}/report.pdf` via ReportLab
+  (overview, facts, plain-English clause schedule).
+- **Case-file UI** — left drawer library, Overview · Clauses tabs, **Ponyo**
+  Ask rail, Download PDF, pipeline details FAB
   ([DESIGN.md](DESIGN.md)).
-- **Same-origin stack** — FastAPI serves the API *and* the static frontend.
+- **Same-origin stack** — FastAPI serves the API *and* the static frontend
+  (`/`, `/css`, `/js`, `/assets`).
 
 # Repository layout
 
 ```
-TA End Sem/
+TextAnalytics/
 ├── frontend/                 # Static HTML · CSS · JS workstation
 │   ├── index.html
+│   ├── assets/               # logo, Ponyo mascot
 │   ├── css/styles.css
 │   └── js/{app,config}.js
 ├── backend/
@@ -106,17 +114,19 @@ TA End Sem/
 │   │       ├── retrieval/    # Agent + agentic RAG + reranker
 │   │       ├── qa/
 │   │       ├── summarization/
+│   │       ├── reporting/    # Official PDF export (ReportLab)
 │   │       └── storage/      # Postgres/pgvector or SQLite
 │   ├── sql/schema.sql
-│   ├── scripts/              # smoke · e2e · eval
-│   ├── data/                 # Eval artifacts
+│   ├── scripts/              # smoke · e2e · eval · CUAD · train
 │   ├── requirements-lite.txt
+│   ├── requirements.txt      # Full stack (torch / sentence-transformers)
 │   └── .env                  # Secrets (never commit)
+├── docs/                     # Schema screenshot, etc.
 ├── ARCHITECTURE.md           # Diagrams & data flow
 ├── PRODUCT.md
 ├── DESIGN.md
 ├── run_api.ps1
-└── run_ui.ps1
+└── run_ui.ps1                # Alias → starts API (Streamlit removed)
 ```
 
 # Prerequisites
@@ -126,7 +136,7 @@ TA End Sem/
   - Git
 - **Optional, but recommended**
   - [Supabase](https://supabase.com) / Postgres with **pgvector**
-  - AWS Bedrock Mantle credentials (or any OpenAI-compatible LLM)
+  - OpenAI API key (`LLM_MODEL=gpt-5.4-mini` by default; any OpenAI-compatible LLM works)
   - [Sarvam](https://www.sarvam.ai) API key for Indic OCR
   - [Tesseract](https://github.com/tesseract-ocr/tesseract) for local OCR fallback
 
@@ -137,14 +147,14 @@ TA End Sem/
 # Install
 
 ```powershell
-cd "D:\TA End Sem"
+cd "E:\AIDS\Sem 5\23AID472_Text_Analytics\TextAnalytics"
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend\requirements-lite.txt
 pip install "psycopg[binary]" pgvector
 
 # Configure secrets
-copy backend\.env.example backend\.env   # if present
+copy backend\.env.example backend\.env
 # Edit backend\.env — Supabase + LLM + embeddings (+ optional Sarvam)
 
 # Apply schema (Supabase SQL Editor) — see backend\scripts\setup_db.md
@@ -159,6 +169,7 @@ Open:
 | UI | http://localhost:8000/ |
 | OpenAPI | http://localhost:8000/docs |
 | Health | http://localhost:8000/health |
+| API root | http://localhost:8000/api |
 
 # Configuration
 
@@ -168,10 +179,11 @@ Secrets live in `backend/.env` (never commit it). Key groups:
 |-------|-----------|--------|
 | App | `APP_NAME`, `API_PORT`, `MAX_UPLOAD_MB` | Defaults are fine for local demos |
 | Database | `DATABASE_URL`, `SUPABASE_*` | Missing URL → SQLite fallback |
-| LLM | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | Bedrock Mantle + `moonshotai.kimi-k2-thinking` |
+| LLM | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | OpenAI `gpt-5.4-mini` (see `backend/.env`) |
 | Embeddings | `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSION` | Titan V2 @ 1024 dims |
 | OCR | `SARVAM_API_KEY`, `TESSERACT_*` | Indic languages via Sarvam |
-| Retrieval | `RETRIEVAL_TOP_K`, `RERANK_TOP_K`, `AGENTIC_RAG` | Agentic loop on by default |
+| Retrieval | `RETRIEVAL_TOP_K`, `RERANK_TOP_K`, `AGENTIC_RAG`, `AGENT_MAX_STEPS` | Agentic loop on by default |
+| Enrichment | `FACT_LLM_DISCOVERY`, `LLM_PLAIN_SUMMARIES` | Parallel LLM facts + plain rewrites on ingest |
 
 Database setup walkthrough: [backend/scripts/setup_db.md](backend/scripts/setup_db.md).
 
@@ -180,10 +192,12 @@ Database setup walkthrough: [backend/scripts/setup_db.md](backend/scripts/setup_
 | Method | Path | Purpose |
 |--------|------|---------|
 | `GET` | `/health` | Liveness + dependency hints |
+| `GET` | `/api` | App name, version, docs/health pointers |
 | `GET` | `/documents` | List indexed documents |
 | `GET` | `/documents/{id}` | Document metadata |
 | `POST` | `/documents/ingest` | Upload + index (`multipart/form-data`) |
-| `GET` | `/documents/{id}/clauses` | Clause report + facts |
+| `GET` | `/documents/{id}/clauses` | Clause report + facts (`AnswerResponse`) |
+| `GET` | `/documents/{id}/report.pdf` | Official PDF summary (ReportLab) |
 | `POST` | `/ask` | Grounded Q&amp;A (`document_id`, `question`, …) |
 | `GET` | `/` | Static UI |
 | `GET` | `/docs` | Interactive OpenAPI |
@@ -197,7 +211,7 @@ Database setup walkthrough: [backend/scripts/setup_db.md](backend/scripts/setup_
   "question": "What is the termination notice period?",
   "document_id": "uuid",
   "top_k": 12,
-  "include_clause_report": false
+  "include_clause_report": true
 }
 ```
 
@@ -211,7 +225,7 @@ High-level flow:
 ```text
 Upload → Extract → Chunk → Classify → Embed → Facts
                                               ↓
-                         Ask ← Agentic RAG ← Store (pgvector / SQLite)
+              PDF report ← Store ← Agentic RAG ← Ask
 ```
 
 # Smoke tests
@@ -221,14 +235,17 @@ cd backend
 ..\.\.venv\Scripts\python.exe scripts\smoke_test.py
 # Optional deeper checks:
 # ..\.\.venv\Scripts\python.exe scripts\e2e_full_apis.py
+# ..\.\.venv\Scripts\python.exe scripts\e2e_facts_api.py
 # ..\.\.venv\Scripts\python.exe scripts\eval_facts.py
+# ..\.\.venv\Scripts\python.exe scripts\eval_cuad.py
 ```
 
 # Design notes
 
 - Frontend is static files served by FastAPI (same origin — no CORS pain in
-  the happy path).
-- Streamlit UI was removed in favor of `frontend/`.
+  the happy path). Assets mount at `/assets`.
+- Streamlit UI was removed; `run_ui.ps1` starts the API server.
+- Ask is the **Ponyo right rail**, not a third results tab.
 - Visual language: Sora + IBM Plex Mono, cobalt accent, chartreuse stamp for
   ready state — see [DESIGN.md](DESIGN.md).
 
@@ -245,6 +262,6 @@ cd backend
 
 <div align="center">
 
-**DocIntel** — extract · verify · ask · cite
+**DocIntel** — extract · verify · ask · cite · export
 
 </div>

@@ -1,8 +1,8 @@
 # Architecture
 
 DocIntel is a **FastAPI + static UI** stack. One process serves the workstation
-and the API. Ingest and Q&amp;A share a single orchestrator
-(`DocumentPipeline`) over modular `core/` packages.
+and the API. Ingest, Q&amp;A, clause reports, and PDF export share a single
+orchestrator (`DocumentPipeline`) over modular `core/` packages.
 
 [← Back to README](README.md)
 
@@ -26,12 +26,12 @@ and the API. Ingest and Q&amp;A share a single orchestrator
 ```mermaid
 flowchart TB
   subgraph Client
-    UI["frontend/<br/>HTML · CSS · JS"]
+    UI["frontend/<br/>HTML · CSS · JS · assets"]
   end
 
   subgraph Process["uvicorn · app.main:app"]
-    API["FastAPI routers<br/>/health · /documents · /ask"]
-    Static["StaticFiles<br/>/ · /css · /js"]
+    API["FastAPI routers<br/>/health · /documents · /ask · /api"]
+    Static["StaticFiles<br/>/ · /css · /js · /assets"]
     Pipe["DocumentPipeline<br/>app/services/pipeline.py"]
   end
 
@@ -45,6 +45,7 @@ flowchart TB
     QA["qa"]
     Sum["summarization"]
     Store["storage"]
+    Rep["reporting"]
   end
 
   subgraph Data
@@ -53,7 +54,7 @@ flowchart TB
   end
 
   subgraph Cloud
-    LLM["LLM<br/>Bedrock / OpenAI-compat"]
+    LLM["LLM<br/>OpenAI gpt-5.4-mini"]
     Titan["Embeddings<br/>Titan V2 / hash"]
     OCR["OCR<br/>Sarvam · Tesseract"]
   end
@@ -61,7 +62,7 @@ flowchart TB
   UI --> Static
   UI --> API
   API --> Pipe
-  Pipe --> Ext & Chunk & Cls & Facts & Emb & Ret & QA & Sum & Store
+  Pipe --> Ext & Chunk & Cls & Facts & Emb & Ret & QA & Sum & Store & Rep
   Ext --> OCR
   Emb --> Titan
   QA --> LLM
@@ -69,6 +70,7 @@ flowchart TB
   Ret --> LLM
   Store --> PG
   Pipe --> Disk
+  Rep --> Disk
 ```
 
 ---
@@ -108,12 +110,13 @@ sequenceDiagram
 
 **Stages in order**
 
-1. Persist upload under `UPLOAD_DIR`
+1. Persist upload under `UPLOAD_DIR/{uuid}/`
 2. **Extract** — native text when dense enough; else Sarvam / Tesseract OCR
 3. **Chunk** — hierarchical parent/child windows (`use_llm_assist=False` by default)
-4. **Classify** — clause labels on children
+4. **Classify** — clause labels on children (section-scoped router)
 5. **Embed** — child chunks only (parents reserved for future dual-level search)
-6. **Facts** — verified sentence-scoped extraction; optional parallel LLM discovery + plain summaries
+6. **Facts** — verified sentence-scoped extraction; optional parallel LLM discovery
+   (`FACT_LLM_DISCOVERY`) + plain summaries (`LLM_PLAIN_SUMMARIES`)
 7. **Ready** — metadata: chunk counts, clause labels, extraction methods, fact count
 
 ### Ask (`POST /ask`)
@@ -141,16 +144,34 @@ flowchart LR
   Out --> Src[sources · pages · clauses? · facts?]
 ```
 
-Agentic mode plans multi-hop questions, can call the **verified-fact tool**,
-reranks evidence, synthesizes an answer, then checks that claims are grounded.
-If verification fails, it retries once. Without an LLM, steps degrade to
-deterministic fallbacks so the loop still completes.
+Agentic mode (`AGENTIC_RAG=true`, default) plans multi-hop questions, can call
+the **verified-fact tool**, reranks evidence, synthesizes an answer, then checks
+that claims are grounded. If verification fails, it retries once
+(`MAX_AGENT_RETRIES`). Without an LLM, steps degrade to deterministic fallbacks
+so the loop still completes. `include_clause_report` defaults to **true** and
+attaches the clause/fact payload when a `document_id` is set.
 
 ### Clause report (`GET /documents/{id}/clauses`)
 
 Rebuilds (or serves cached) `DocumentAnalysis`: units → facts → section-scoped
 clause summaries, optionally overlaying stored plain-language rewrites after
-verification against the original excerpt.
+verification against the original excerpt. Response shape is `AnswerResponse`
+(question fixed to clause analysis).
+
+### PDF report (`GET /documents/{id}/report.pdf`)
+
+```mermaid
+flowchart LR
+  UI[Download PDF] --> R["GET /documents/{id}/report.pdf"]
+  R --> P[export_report_pdf]
+  P --> A[analyze_document]
+  A --> PDF["reporting/build_analysis_pdf<br/>ReportLab A4"]
+  PDF --> Out[application/pdf attachment]
+```
+
+Requires document status `ready` (else `409`). Builds a branded official summary:
+letterhead, overview, top facts, schedule of clauses (plain English), attestation.
+Uses ReportLab; logo from `core/reporting/assets/` or `frontend/assets/`.
 
 ---
 
@@ -187,6 +208,10 @@ flowchart TB
     gen[qa/generator.py]
   end
 
+  subgraph ExportPath["Export"]
+    rep[reporting/pdf_report.py]
+  end
+
   subgraph Persist
     repo[storage/repository.py]
   end
@@ -197,6 +222,7 @@ flowchart TB
   svc --> eng & fcls
   Pipe --> agentic --> agent & rerank & gen
   Pipe --> repo
+  Pipe --> rep
 ```
 
 | Package | Responsibility |
@@ -210,8 +236,9 @@ flowchart TB
 | `retrieval/` | Hybrid retrieve, rerank, agentic plan–verify loop |
 | `qa/` | Grounded answer generation + abstention heuristics |
 | `summarization/` | Clause summaries + fact-preservation checks |
+| `reporting/` | Official PDF export (`build_analysis_pdf`, ReportLab) |
 | `storage/` | Document/page/chunk CRUD; vector search |
-| `llm.py` | Thin OpenAI-compatible client (Bedrock Mantle, etc.) |
+| `llm.py` | Thin OpenAI-compatible client (`LLM_BASE_URL` / `LLM_MODEL`) |
 
 ---
 
@@ -232,7 +259,7 @@ Canonical SQL: [`backend/sql/schema.sql`](backend/sql/schema.sql).
 
 **Relationships:** `documents` 1→N pages / sections / chunks · sections nest via `parent_id` · chunks nest via `parent_chunk_id` and optionally hang off `section_id`.
 
-**Hybrid search:** semantic via `document_chunks.embedding` · keyword via `document_chunks.tsv`.
+**Hybrid search:** semantic via `document_chunks.embedding` · keyword via `document_chunks.tsv` · RPC `match_chunks`.
 
 **Status machine:** `pending` → `processing` → `ready` | `failed`.
 
@@ -270,7 +297,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  App[DocIntel] --> Mantle["LLM_BASE_URL<br/>e.g. Bedrock Mantle · Kimi"]
+  App[DocIntel] --> OpenAI["LLM · OpenAI<br/>gpt-5.4-mini"]
   App --> EmbAPI["Embedding provider<br/>Titan V2 / OpenAI / hash"]
   App --> Sarvam["Sarvam Document AI<br/>Indic + English OCR"]
   App --> Tess["Tesseract<br/>optional local OCR"]
@@ -279,10 +306,20 @@ flowchart LR
 
 | Concern | Default / recommended | Fallback |
 |---------|----------------------|----------|
-| LLM | Bedrock Mantle + Kimi thinking | Any OpenAI-compatible endpoint; agentic steps degrade without a key |
+| LLM | OpenAI `gpt-5.4-mini` (`api.openai.com`) | Any OpenAI-compatible endpoint; agentic / enrich steps degrade without a key |
 | Embeddings | `amazon.titan-embed-text-v2:0` (1024-d) | `hash` / local / OpenAI |
 | OCR | Sarvam (`en-IN`, `hi-IN`, …) | Tesseract; native PDF text when dense |
 | DB | Supabase + pgvector | SQLite |
+| PDF | ReportLab local render | — |
+
+**Feature flags** (env / `Settings`):
+
+| Flag | Default | Effect |
+|------|---------|--------|
+| `AGENTIC_RAG` | `true` | Plan–retrieve–verify loop vs plain retrieve+generate |
+| `FACT_LLM_DISCOVERY` | `true` | Parallel LLM fact discovery on ingest |
+| `LLM_PLAIN_SUMMARIES` | `true` | LLM plain-English clause rewrites (verified before keep) |
+| `AGENT_MAX_STEPS` | `8` | Cap agentic loop steps |
 
 ---
 
@@ -290,23 +327,31 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  Rail[Left rail<br/>library + ingest] --> Stage[Main stage]
-  Stage --> O[Overview]
-  Stage --> C[Clauses<br/>original ‖ plain English]
-  Stage --> A[Ask<br/>answer + sources]
-
-  JS[js/app.js] --> API["Same-origin /documents · /ask · /health"]
+  Splash[Splash] --> Upload[Upload stage]
+  Upload --> Results[Results stage]
+  Results --> O[Overview tab]
+  Results --> C[Clauses tab<br/>plain first · original on toggle]
+  Results --> PDF[Download PDF]
+  Rail[Left drawer<br/>library + new] --> Results
+  Ponyo[Right rail · Ponyo Ask] --> AskAPI["POST /ask"]
+  JS[js/app.js] --> API["/documents · /ask · report.pdf"]
 ```
 
-- Served by FastAPI mounts: `/`, `/css`, `/js`
-- No build step; `js/config.js` holds API base (defaults to same origin)
-- Health pill polls `/health`; ready docs show the chartreuse stamp
+- Served by FastAPI mounts: `/`, `/css`, `/js`, `/assets`
+- No build step; `js/config.js` holds `DOCINTEL_API_BASE` (defaults to same origin)
+- **Ask lives in the Ponyo right rail** (not a third main tab); shows answer,
+  Reasoning (`agent_trace`), and Sources
+- Clauses: plain-language summary primary; “Show original info” expands excerpt
+- Results header **Download PDF** → `GET /documents/{id}/report.pdf`
+- Pipeline FAB opens last-analysis provider/model/OCR details
+- Session library: `GET /documents` + reopen via `GET /documents/{id}/clauses`
 
 ---
 
 ## Design principles
 
-1. **One orchestrator** — routers stay thin; `DocumentPipeline` owns sequencing.
+1. **One orchestrator** — routers stay thin; `DocumentPipeline` owns sequencing
+   (ingest, ask, clause analysis, PDF export).
 2. **Evidence first** — facts and answers carry page/unit anchors; UI shows them.
 3. **Verify LLM prose** — plain summaries must pass `verify_summary` against
    excerpts and facts before sticking.
