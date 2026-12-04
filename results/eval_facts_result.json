@@ -1,0 +1,801 @@
+{
+  "accuracy": 1.0,
+  "docs": {
+    "test1 native (1714c102)": [
+      {
+        "field": "termination_notice",
+        "ok": true,
+        "value": "45 days",
+        "page": 2,
+        "section": "7. Termination",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "cure_period",
+        "ok": true,
+        "value": "12 business days",
+        "page": 2,
+        "section": "7. Termination",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "confidentiality_duration",
+        "ok": true,
+        "value": "four years",
+        "page": 1,
+        "section": "3. Confidentiality",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "trade_secret_term",
+        "ok": true,
+        "value": "for as long as they qualify as trade secrets",
+        "page": 1,
+        "section": "3. Confidentiality",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "total_fee",
+        "ok": true,
+        "value": "INR 500,000",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "invoice_payment_period",
+        "ok": true,
+        "value": "20 calendar days",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "late_interest",
+        "ok": true,
+        "value": "1% per month",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "invoice_dispute_period",
+        "ok": true,
+        "value": "10 calendar days",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "security_incident_notice",
+        "ok": true,
+        "value": "36 hours",
+        "page": 1,
+        "section": "5. Data Protection and Security",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "data_return_deletion",
+        "ok": true,
+        "value": "45 days",
+        "page": 1,
+        "section": "5. Data Protection and Security",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "warranty_period",
+        "ok": true,
+        "value": "60 days",
+        "page": 1,
+        "section": "6. Warranties",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "support_period",
+        "ok": true,
+        "value": "90 days",
+        "page": 2,
+        "section": "9. Acceptance and Support",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "acceptance_review_period",
+        "ok": true,
+        "value": "8 business days",
+        "page": 2,
+        "section": "9. Acceptance and Support",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "governing_law",
+        "ok": true,
+        "value": "Tamil Nadu, India",
+        "page": 2,
+        "section": "11. Governing Law and Dispute Resolution",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "arbitration_seat",
+        "ok": true,
+        "value": "Chennai",
+        "page": 2,
+        "section": "11. Governing Law and Dispute Resolution",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "dispute_negotiation_period",
+        "ok": true,
+        "value": "20 calendar days",
+        "page": 2,
+        "section": "11. Governing Law and Dispute Resolution",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "suspension_notice",
+        "ok": true,
+        "value": "7 days",
+        "page": 2,
+        "section": "10. Renewal and Suspension",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "suspension_trigger",
+        "ok": true,
+        "value": "30 days",
+        "page": 2,
+        "section": "10. Renewal and Suspension",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "renewal_terms",
+        "ok": true,
+        "value": "does not automatically renew",
+        "page": 2,
+        "section": "10. Renewal and Suspension",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "force_majeure_termination",
+        "ok": true,
+        "value": "60 days",
+        "page": 2,
+        "section": "12. Force Majeure and Notices",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "liability_cap",
+        "ok": true,
+        "value": "the fees paid or payable under this Agreement",
+        "page": 2,
+        "section": "8. Liability and Indemnification",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "liability_cap_exclusions",
+        "ok": true,
+        "value": "fraud, willful misconduct, confidentiality breaches, infringement or misappropriation of intellectual property, or indemnification obligations",
+        "page": 2,
+        "section": "8. Liability and Indemnification",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "effective_date",
+        "ok": true,
+        "value": "01/04/2026",
+        "page": 1,
+        "section": "Software Services Agreement",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      }
+    ],
+    "test1 OCR-mixed (c9a20e99)": [
+      {
+        "field": "termination_notice",
+        "ok": true,
+        "value": "45 days",
+        "page": 2,
+        "section": "7. Termination",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "cure_period",
+        "ok": true,
+        "value": "12 business days",
+        "page": 2,
+        "section": "7. Termination",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "confidentiality_duration",
+        "ok": true,
+        "value": "four years",
+        "page": 1,
+        "section": "3. Confidentiality",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "trade_secret_term",
+        "ok": true,
+        "value": "for as long as they qualify as trade secrets",
+        "page": 1,
+        "section": "3. Confidentiality",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "total_fee",
+        "ok": true,
+        "value": "INR 500,000",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "invoice_payment_period",
+        "ok": true,
+        "value": "20 calendar days",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "late_interest",
+        "ok": true,
+        "value": "1% per month",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "invoice_dispute_period",
+        "ok": true,
+        "value": "10 calendar days",
+        "page": 1,
+        "section": "2. Fees, Invoices, and Payment",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "security_incident_notice",
+        "ok": true,
+        "value": "36 hours",
+        "page": 1,
+        "section": "5. Data Protection and Security",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "data_return_deletion",
+        "ok": true,
+        "value": "45 days",
+        "page": 1,
+        "section": "5. Data Protection and Security",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "warranty_period",
+        "ok": true,
+        "value": "60 days",
+        "page": 1,
+        "section": "6. Warranties",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "support_period",
+        "ok": true,
+        "value": "90 days",
+        "page": 2,
+        "section": "9. Acceptance and Support",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "acceptance_review_period",
+        "ok": true,
+        "value": "8 business days",
+        "page": 2,
+        "section": "9. Acceptance and Support",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "governing_law",
+        "ok": true,
+        "value": "Tamil Nadu, India",
+        "page": 2,
+        "section": "11. Governing Law and Dispute Resolution",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "arbitration_seat",
+        "ok": true,
+        "value": "Chennai",
+        "page": 2,
+        "section": "11. Governing Law and Dispute Resolution",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "dispute_negotiation_period",
+        "ok": true,
+        "value": "20 calendar days",
+        "page": 2,
+        "section": "11. Governing Law and Dispute Resolution",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "suspension_notice",
+        "ok": true,
+        "value": "7 days",
+        "page": 2,
+        "section": "10. Renewal and Suspension",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "suspension_trigger",
+        "ok": true,
+        "value": "30 days",
+        "page": 2,
+        "section": "10. Renewal and Suspension",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "renewal_terms",
+        "ok": true,
+        "value": "does not automatically renew",
+        "page": 2,
+        "section": "10. Renewal and Suspension",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "force_majeure_termination",
+        "ok": true,
+        "value": "60 days",
+        "page": 2,
+        "section": "12. Force Majeure and Notices",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "liability_cap",
+        "ok": true,
+        "value": "the fees paid or payable under this Agreement",
+        "page": 2,
+        "section": "8. Liability and Indemnification",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "liability_cap_exclusions",
+        "ok": true,
+        "value": "fraud, willful misconduct, confidentiality breaches, infringement or misappropriation of intellectual property, or indemnification obligations",
+        "page": 2,
+        "section": "8. Liability and Indemnification",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "effective_date",
+        "ok": true,
+        "value": "01/04/2026",
+        "page": 1,
+        "section": "Software Services Agreement",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      }
+    ],
+    "50-page corpus (364bf931)": [
+      {
+        "field": "termination_notice",
+        "ok": true,
+        "value": "30 calendar days",
+        "page": 1,
+        "section": "TEST CASE 01 \u2014 Termination",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "cure_period",
+        "ok": true,
+        "value": "10 business days",
+        "page": 2,
+        "section": "TEST CASE 02 \u2014 Breach cure",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "confidentiality_duration",
+        "ok": true,
+        "value": "5 years",
+        "page": 4,
+        "section": "TEST CASE 04 \u2014 Confidentiality duration",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "total_fee",
+        "ok": true,
+        "value": "INR 240,000",
+        "page": 5,
+        "section": "TEST CASE 05 \u2014 Payment",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "installments",
+        "ok": true,
+        "value": "in three equal installments of INR 80,000",
+        "page": 5,
+        "section": "TEST CASE 05 \u2014 Payment",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "invoice_payment_period",
+        "ok": true,
+        "value": "15 days",
+        "page": 6,
+        "section": "TEST CASE 06 \u2014 Late fee",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "late_interest",
+        "ok": true,
+        "value": "1.25% per month",
+        "page": 6,
+        "section": "TEST CASE 06 \u2014 Late fee",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "suspension_notice",
+        "ok": true,
+        "value": "7 days",
+        "page": 6,
+        "section": "TEST CASE 06 \u2014 Late fee",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "liability_cap",
+        "ok": true,
+        "value": "fees paid or payable in the prior 12 months, subject to exceptions",
+        "page": 7,
+        "section": "TEST CASE 07 \u2014 Liability cap",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "liability_cap_exclusions",
+        "ok": true,
+        "value": "fraud, willful misconduct, confidentiality violations, IP indemnity, and legally non-limitable amounts",
+        "page": 8,
+        "section": "TEST CASE 08 \u2014 Liability exclusions",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "data_breach_notice",
+        "ok": true,
+        "value": "72 hours",
+        "page": 11,
+        "section": "TEST CASE 11 \u2014 Data breach",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "security_incident_notice",
+        "ok": true,
+        "value": "24 hours",
+        "page": 36,
+        "section": "TEST CASE 36 \u2014 Obligations",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "data_return_deletion",
+        "ok": true,
+        "value": "30 days",
+        "page": 12,
+        "section": "TEST CASE 12 \u2014 Data deletion",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "governing_law",
+        "ok": true,
+        "value": "Karnataka",
+        "page": 13,
+        "section": "TEST CASE 13 \u2014 Governing law",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "jurisdiction",
+        "ok": true,
+        "value": "Bengaluru",
+        "page": 13,
+        "section": "TEST CASE 13 \u2014 Governing law",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "dispute_negotiation_period",
+        "ok": true,
+        "value": "20 days",
+        "page": 14,
+        "section": "TEST CASE 14 \u2014 Arbitration",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "arbitration_seat",
+        "ok": true,
+        "value": "Bengaluru",
+        "page": 14,
+        "section": "TEST CASE 14 \u2014 Arbitration",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "arbitration_language",
+        "ok": true,
+        "value": "English",
+        "page": 14,
+        "section": "TEST CASE 14 \u2014 Arbitration",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "arbitrator_count",
+        "ok": true,
+        "value": "sole arbitrator",
+        "page": 14,
+        "section": "TEST CASE 14 \u2014 Arbitration",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "audit_notice",
+        "ok": true,
+        "value": "15 business days",
+        "page": 16,
+        "section": "TEST CASE 16 \u2014 Audit",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "audit_frequency",
+        "ok": true,
+        "value": "once annually",
+        "page": 16,
+        "section": "TEST CASE 16 \u2014 Audit",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "initial_term",
+        "ok": true,
+        "value": "12 months",
+        "page": 17,
+        "section": "TEST CASE 17 \u2014 Renewal",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "renewal_period",
+        "ok": true,
+        "value": "6 months",
+        "page": 17,
+        "section": "TEST CASE 17 \u2014 Renewal",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "non_renewal_notice",
+        "ok": true,
+        "value": "45 days",
+        "page": 17,
+        "section": "TEST CASE 17 \u2014 Renewal",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "data_training_restriction",
+        "ok": true,
+        "value": "shall NOT use Client Data to train public or third-party ML models",
+        "page": 18,
+        "section": "TEST CASE 18 \u2014 Negation",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "early_payment_discount",
+        "ok": true,
+        "value": "12%",
+        "page": 21,
+        "section": "TEST CASE 21 \u2014 Dates and currency",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "price_increase_cap",
+        "ok": true,
+        "value": "8%",
+        "page": 21,
+        "section": "TEST CASE 21 \u2014 Dates and currency",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "recurring_fee",
+        "ok": true,
+        "value": "INR 1,500,000",
+        "page": 21,
+        "section": "TEST CASE 21 \u2014 Dates and currency",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "patch_window",
+        "ok": true,
+        "value": "72 hours",
+        "page": 36,
+        "section": "TEST CASE 36 \u2014 Obligations",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "reported_metric",
+        "ok": true,
+        "value": "Recall@5 = 0.86",
+        "page": 27,
+        "section": "TEST CASE 27 \u2014 Research results",
+        "confidence": 0.98,
+        "corroborated": true,
+        "conflicts": []
+      },
+      {
+        "field": "baseline_metric",
+        "ok": true,
+        "value": "0.71",
+        "page": 27,
+        "section": "TEST CASE 27 \u2014 Research results",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "dataset_size",
+        "ok": true,
+        "value": "120 questions",
+        "page": 28,
+        "section": "TEST CASE 28 \u2014 Research method",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      },
+      {
+        "field": "limitations",
+        "ok": true,
+        "value": "Synthetic contracts, small sample, variable OCR, and no legal review",
+        "page": 29,
+        "section": "TEST CASE 29 \u2014 Research limitations",
+        "confidence": 0.9,
+        "corroborated": false,
+        "conflicts": []
+      }
+    ]
+  }
+}
