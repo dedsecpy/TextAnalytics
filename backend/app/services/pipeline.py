@@ -184,6 +184,29 @@ class DocumentPipeline:
             pipeline=self._pipeline_info(),
         )
 
+    def export_report_pdf(self, document_id: UUID) -> tuple[bytes, str]:
+        """Build a branded PDF summary + plain-English clause table."""
+        from app import __version__
+        from app.core.reporting import build_analysis_pdf
+
+        report = self.analyze_document(document_id)
+        doc = report.document
+        filename = (doc.filename if doc else None) or "document"
+        stem = Path(filename).stem or "document"
+        safe = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in stem)[:64]
+        pdf_name = f"DocIntel_Report_{safe}.pdf"
+        pdf_bytes = build_analysis_pdf(
+            document=doc,
+            overview=report.answer or "",
+            clauses=report.clauses or [],
+            facts=report.facts or [],
+            pages_processed=report.pages_processed or 0,
+            languages=report.languages or [],
+            extraction_methods=report.extraction_methods or [],
+            app_version=__version__,
+        )
+        return pdf_bytes, pdf_name
+
     # ------------------------------------------------------------ analysis
     def _analyze_with_enrichment(self, pages) -> tuple[DocumentAnalysis, dict]:
         """Verified facts + clause report, then optional LLM discovery and plain-language rewrite in parallel."""

@@ -6,6 +6,7 @@ from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 
 from app.api.deps import get_pipeline
 from app.config import get_settings
@@ -18,6 +19,31 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 @router.get("", response_model=List[DocumentInfo])
 def list_documents(pipeline: DocumentPipeline = Depends(get_pipeline)):
     return pipeline.repo.list_documents()
+
+
+@router.get("/{document_id}/report.pdf")
+def download_report_pdf(
+    document_id: UUID,
+    pipeline: DocumentPipeline = Depends(get_pipeline),
+):
+    """Official DocIntel PDF: human-readable summary + plain-English clause table."""
+    try:
+        pdf_bytes, pdf_name = pipeline.export_report_pdf(document_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{pdf_name}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.get("/{document_id}", response_model=DocumentInfo)

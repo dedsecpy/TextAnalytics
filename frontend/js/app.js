@@ -4,11 +4,11 @@
   const SPLASH = { orbitMs: 2800, absorbMs: 1200, morphMs: 2000, holdMs: 1100 };
   const ANALYZE_MIN_MS = 1200;
   const LURE_LINES = [
-    "Ask me about termination…",
+    "Ponyo here — ask about termination…",
     "What’s the liability cap?",
     "Who can assign this agreement?",
     "Is there a notice period?",
-    "Wave me over — I’m ready.",
+    "Your unpaid lawyer is standing by.",
   ];
   const ANALYZE_PHRASES = [
     "Reading pages…",
@@ -21,8 +21,8 @@
   ];
   const TUTORIAL = [
     {
-      title: "Open the library",
-      copy: "The menu holds indexed contracts and lets you start a fresh analysis anytime.",
+      title: "Open recent documents",
+      copy: "The menu slides in your recent contracts and lets you start a fresh analysis anytime.",
     },
     {
       title: "Drop a contract",
@@ -33,8 +33,8 @@
       copy: "When Submit appears, send the document. Watch the lab extract clauses and verify facts.",
     },
     {
-      title: "Ask the companion",
-      copy: "Your AI assistant lives on the right. The little bot waves when it’s ready for a question.",
+      title: "Ask Ponyo",
+      copy: "Ponyo — the unpaid lawyer — lives on the right. She answers from your contract in plain English.",
     },
   ];
 
@@ -69,15 +69,19 @@
     documentId: document.getElementById("documentId"),
     resultsTitle: document.getElementById("resultsTitle"),
     analyzeAnotherBtn: document.getElementById("analyzeAnotherBtn"),
+    downloadReportBtn: document.getElementById("downloadReportBtn"),
     question: document.getElementById("question"),
     askBtn: document.getElementById("askBtn"),
-    clauseBtn: document.getElementById("clauseBtn"),
     askFeedback: document.getElementById("askFeedback"),
     overviewEmpty: document.getElementById("overviewEmpty"),
     overviewBody: document.getElementById("overviewBody"),
     overviewLead: document.getElementById("overviewLead"),
     statGrid: document.getElementById("statGrid"),
     pipelineKv: document.getElementById("pipelineKv"),
+    pipelineFab: document.getElementById("pipelineFab"),
+    pipelineModal: document.getElementById("pipelineModal"),
+    pipelineScrim: document.getElementById("pipelineScrim"),
+    pipelineClose: document.getElementById("pipelineClose"),
     clauseChips: document.getElementById("clauseChips"),
     clausesEmpty: document.getElementById("clausesEmpty"),
     clausesBody: document.getElementById("clausesBody"),
@@ -95,6 +99,15 @@
     assistantFab: document.getElementById("assistantFab"),
     bot: document.getElementById("bot"),
     botLure: document.getElementById("botLure"),
+    chatThread: document.getElementById("chatThread"),
+    chatEmpty: document.getElementById("chatEmpty"),
+    aiHero: document.getElementById("aiHero"),
+    mascotRow: document.getElementById("mascotRow"),
+    chatProgress: document.getElementById("chatProgress"),
+    chatProgressLabel: document.getElementById("chatProgressLabel"),
+    askForm: document.getElementById("askForm"),
+    assistantBody: document.getElementById("assistantBody"),
+    suggestionRow: document.getElementById("suggestionRow"),
     tutorial: document.getElementById("tutorial"),
     tutorialStepLabel: document.getElementById("tutorialStepLabel"),
     tutorialTitle: document.getElementById("tutorialTitle"),
@@ -121,6 +134,173 @@
     el.classList.remove("is-ok", "is-error");
     if (kind === "ok") el.classList.add("is-ok");
     if (kind === "error") el.classList.add("is-error");
+  }
+
+  function setBotsLuring(on) {
+    if (els.bot) els.bot.classList.toggle("is-luring", !!on);
+  }
+
+  function setChatStarted(on) {
+    els.aiHero?.classList.toggle("chat-started", !!on);
+    els.mascotRow?.classList.toggle("compact", !!on);
+    if (els.chatEmpty) els.chatEmpty.hidden = !!on;
+    if (els.chatThread) els.chatThread.hidden = !on;
+  }
+
+  function hideChatEmpty() {
+    setChatStarted(true);
+  }
+
+  function resetChat() {
+    if (!els.chatThread) return;
+    els.chatThread.innerHTML = "";
+    if (els.chatProgress) els.chatProgress.hidden = true;
+    setChatStarted(false);
+  }
+
+  function scrollChatToEnd() {
+    if (!els.chatThread) return;
+    requestAnimationFrame(() => {
+      els.chatThread.scrollTop = els.chatThread.scrollHeight;
+    });
+  }
+
+  function autosizeComposer() {
+    const ta = els.question;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${Math.max(36, Math.min(ta.scrollHeight, 96))}px`;
+  }
+
+  function appendUserMessage(text) {
+    hideChatEmpty();
+    const row = document.createElement("div");
+    row.className = "bubble user";
+    row.textContent = text;
+    els.chatThread.appendChild(row);
+    scrollChatToEnd();
+  }
+
+  function appendTyping() {
+    hideChatEmpty();
+    if (els.chatProgress) {
+      els.chatProgress.hidden = false;
+      if (els.chatProgressLabel) els.chatProgressLabel.textContent = "Ponyo is thinking…";
+    }
+    const row = document.createElement("div");
+    row.className = "typing";
+    row.dataset.typing = "1";
+    row.setAttribute("aria-label", "Ponyo is thinking");
+    row.innerHTML = `<i></i><i></i><i></i>`;
+    els.chatThread.appendChild(row);
+    scrollChatToEnd();
+    return row;
+  }
+
+  function appendAssistantMessage(result) {
+    if (els.chatProgress) els.chatProgress.hidden = true;
+    const trace = result.agent_trace || [];
+    const sources = result.sources || [];
+    let details = "";
+    if (trace.length || sources.length) {
+      const traceHtml = trace.length
+        ? `<details class="msg-details"><summary>Reasoning</summary><ol>${trace
+            .map((t) => {
+              const tag = t.decision ? ` [${escapeHtml(t.decision)}]` : "";
+              const q = t.query ? ` — “${escapeHtml(t.query)}”` : "";
+              const h = t.hits != null ? ` (${t.hits} hits)` : "";
+              return `<li><b>${escapeHtml(t.action)}</b>${tag}: ${escapeHtml(t.detail || "")}${q}${h}</li>`;
+            })
+            .join("")}</ol></details>`
+        : "";
+      const sourcesHtml = sources.length
+        ? `<details class="msg-details"><summary>Sources (${sources.length})</summary>${sources
+            .map(
+              (s, i) => `<article class="msg-source">
+            <h4>[${i + 1}] p.${s.page_start ?? "?"} · ${escapeHtml(s.section_title || s.chunk_title || "section")}</h4>
+            <p class="meta">score ${Number(s.score || 0).toFixed(3)}${s.clause_label ? ` · ${escapeHtml(s.clause_label)}` : ""}</p>
+            <pre>${escapeHtml(s.chunk_text || "")}</pre>
+          </article>`
+            )
+            .join("")}</details>`
+        : "";
+      details = traceHtml + sourcesHtml;
+    }
+
+    const row = document.createElement("div");
+    row.className = "bubble assistant";
+    row.innerHTML = `<div class="prose">${formatChatMarkdown(result.answer || "")}</div>${details}`;
+    els.chatThread.appendChild(row);
+    scrollChatToEnd();
+  }
+
+  /** Lightweight Markdown → safe HTML for assistant bubbles. */
+  function formatChatMarkdown(raw) {
+    const text = String(raw ?? "").replace(/\r\n/g, "\n").trim();
+    if (!text) return "";
+
+    const lines = text.split("\n");
+    const blocks = [];
+    let para = [];
+    let list = null; // { ordered: bool, items: string[] }
+
+    const flushPara = () => {
+      if (!para.length) return;
+      const body = para.join(" ").trim();
+      if (body) blocks.push({ type: "p", text: body });
+      para = [];
+    };
+    const flushList = () => {
+      if (!list) return;
+      blocks.push(list);
+      list = null;
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushPara();
+        flushList();
+        continue;
+      }
+      const bullet = trimmed.match(/^[-*•]\s+(.+)$/);
+      const numbered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+      if (bullet || numbered) {
+        flushPara();
+        const ordered = !!numbered;
+        const item = (bullet || numbered)[1];
+        if (!list || list.ordered !== ordered) {
+          flushList();
+          list = { type: "list", ordered, items: [] };
+        }
+        list.items.push(item);
+        continue;
+      }
+      flushList();
+      para.push(trimmed);
+    }
+    flushPara();
+    flushList();
+
+    return blocks
+      .map((b) => {
+        if (b.type === "p") return `<p>${inlineMarkdown(b.text)}</p>`;
+        const tag = b.ordered ? "ol" : "ul";
+        const items = b.items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join("");
+        return `<${tag}>${items}</${tag}>`;
+      })
+      .join("");
+  }
+
+  function inlineMarkdown(text) {
+    let html = escapeHtml(text);
+    // Bold then italic (avoid eating bold markers)
+    html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
+    html = html.replace(/`([^`]+?)`/g, "<code>$1</code>");
+    // Citation chips [1], [2]
+    html = html.replace(/\[(\d+)\]/g, '<span class="cite">[$1]</span>');
+    return html;
   }
 
   async function api(path, options = {}) {
@@ -159,10 +339,10 @@
     els.stageResults.hidden = next !== "results";
     if (next === "results") {
       startLure();
-      els.bot.classList.add("is-luring");
+      setBotsLuring(true);
     } else {
       stopLure();
-      els.bot.classList.remove("is-luring");
+      setBotsLuring(false);
     }
   }
 
@@ -193,6 +373,7 @@
     setSplashProgress(100);
     els.splash.classList.add("is-done");
     els.app.hidden = false;
+    els.assistantBody?.classList.add("shell-ready");
     setTimeout(() => {
       els.splash.hidden = true;
     }, reducedMotion ? 0 : 560);
@@ -245,14 +426,18 @@
 
   function openDrawer() {
     els.drawer.hidden = false;
-    els.drawer.classList.add("is-mounted");
     els.drawerBackdrop.hidden = false;
-    requestAnimationFrame(() => els.drawer.classList.add("is-open"));
+    els.drawer.classList.add("is-mounted");
+    requestAnimationFrame(() => {
+      els.drawer.classList.add("is-open");
+      els.drawerBackdrop.classList.add("is-open");
+    });
     els.menuBtn.setAttribute("aria-expanded", "true");
   }
 
   function closeDrawer() {
     els.drawer.classList.remove("is-open");
+    els.drawerBackdrop.classList.remove("is-open");
     els.menuBtn.setAttribute("aria-expanded", "false");
     setTimeout(() => {
       if (!els.drawer.classList.contains("is-open")) {
@@ -260,11 +445,12 @@
         els.drawer.classList.remove("is-mounted");
         els.drawer.hidden = true;
       }
-    }, 280);
+    }, 320);
   }
 
   function startLure() {
     stopLure();
+    if (!els.botLure) return;
     let i = 0;
     const tick = () => {
       els.botLure.classList.add("is-swap");
@@ -288,7 +474,7 @@
   function resetUploadUi() {
     selectedFile = null;
     els.fileInput.value = "";
-    els.fileName.textContent = "Drop your document here";
+    els.fileName.textContent = "Click to upload or drag and drop";
     els.uploadProgress.hidden = true;
     els.progressFill.style.width = "0%";
     els.progressPct.textContent = "0%";
@@ -372,10 +558,8 @@
     resetUploadUi();
     setStage("idle_upload");
     closeDrawer();
-    els.answerCard.hidden = true;
-    els.agentWrap.hidden = true;
-    els.sourcesWrap.hidden = true;
-    setLive(els.askFeedback, "");
+    resetChat();
+    setLive(els.askFeedback, "Enter to send · Shift+Enter for a new line");
     els.documentId.value = "";
   }
 
@@ -543,11 +727,37 @@
     if (els.factTable) els.factTable.innerHTML = renderFactRows(data.facts || []);
   }
 
+  function clauseTone(type) {
+    const key = String(type || "other").toLowerCase();
+    const map = {
+      termination: "tone-red",
+      payment: "tone-green",
+      liability: "tone-amber",
+      indemnification: "tone-amber",
+      confidentiality: "tone-blue",
+      intellectual_property: "tone-blue",
+      governing_law: "tone-slate",
+      dispute_resolution: "tone-slate",
+      warranty: "tone-teal",
+      renewal: "tone-teal",
+      obligations: "tone-navy",
+      notices: "tone-navy",
+    };
+    return map[key] || "tone-navy";
+  }
+
   function renderClauses(clauses) {
     const list = clauses || [];
     els.clausesEmpty.hidden = list.length > 0;
     els.clausesBody.innerHTML = "";
-    list.forEach((c) => {
+    if (list.length) {
+      const intro = document.createElement("div");
+      intro.className = "clauses-intro";
+      intro.innerHTML = `<p class="clauses-count"><b>${list.length}</b> clause${list.length === 1 ? "" : "s"} found</p>
+        <p class="clauses-hint">Skim the plain-English takeaway. Open original text only when you need the exact wording.</p>`;
+      els.clausesBody.appendChild(intro);
+    }
+    list.forEach((c, idx) => {
       const fields = c.extracted_fields || {};
       const fieldHtml = c.facts?.length
         ? renderFactRows(c.facts)
@@ -555,32 +765,65 @@
         ? Object.entries(fields)
             .map(([k, v]) => {
               const val = Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v;
-              return `<span class="field">${escapeHtml(k)}: <b>${escapeHtml(val)}</b></span>`;
+              return `<span class="field"><em>${escapeHtml(k)}</em><b>${escapeHtml(val)}</b></span>`;
             })
             .join("")
-        : `<span class="field">No numeric terms in this clause</span>`;
-      const section = c.section_title ? ` · ${escapeHtml(c.section_title)}` : "";
-      const check = c.summary_check ? `<p class="meta small">${escapeHtml(c.summary_check)}</p>` : "";
-      const conf = c.confidence == null ? null : `${Math.round(Number(c.confidence) * 100)}% match`;
+        : "";
+      const label = String(c.clause_type || "other").replaceAll("_", " ");
+      const section = c.section_title ? escapeHtml(c.section_title) : "";
+      const confPct = c.confidence == null ? null : Math.round(Number(c.confidence) * 100);
+      const pageLabel =
+        c.page_start != null && c.page_end != null && c.page_start !== c.page_end
+          ? `Pages ${c.page_start}–${c.page_end}`
+          : `Page ${c.page_start ?? c.page_end ?? "?"}`;
+      const original = (c.original_excerpt || "").trim();
+      const summary = (c.plain_summary || "").trim() || "No plain-English summary for this clause.";
       const article = document.createElement("article");
-      article.className = "clause";
+      article.className = `clause ${clauseTone(c.clause_type)}`;
       article.innerHTML = `
-        <div class="clause-head">
-          <h3>${escapeHtml(String(c.clause_type || "").replaceAll("_", " "))}</h3>
-          <p class="meta">pages ${c.page_start ?? "?"}-${c.page_end ?? "?"}${section}${conf ? ` · ${escapeHtml(conf)}` : ""}</p>
-        </div>
-        <div class="split">
-          <div>
-            <h4>Original legal text</h4>
-            <div class="box">${escapeHtml(c.original_excerpt || "")}</div>
+        <div class="clause-index" aria-hidden="true">${String(idx + 1).padStart(2, "0")}</div>
+        <div class="clause-body">
+          <div class="clause-head">
+            <div class="clause-head-main">
+              <p class="clause-eyebrow">Clause type</p>
+              <h3>${escapeHtml(label)}</h3>
+              <div class="clause-tags">
+                <span class="clause-tag">${escapeHtml(pageLabel)}</span>
+                ${section ? `<span class="clause-tag clause-tag-section">${section}</span>` : ""}
+                ${confPct != null ? `<span class="clause-tag clause-tag-conf">${confPct}% match</span>` : ""}
+              </div>
+            </div>
+            ${
+              original
+                ? `<button type="button" class="btn secondary clause-original-btn" aria-expanded="false">Show original info</button>`
+                : ""
+            }
           </div>
-          <div>
-            <h4>Plain-English summary</h4>
-            <div class="box plain">${escapeHtml(c.plain_summary || "")}</div>
-            ${check}
+          <div class="clause-takeaway">
+            <p class="clause-takeaway-label">What it means</p>
+            <p class="clause-summary">${escapeHtml(summary)}</p>
           </div>
-        </div>
-        <div class="fields">${fieldHtml}</div>`;
+          ${fieldHtml ? `<div class="fields">${fieldHtml}</div>` : ""}
+          ${
+            original
+              ? `<div class="clause-original" hidden>
+              <h4>Original legal text</h4>
+              <div class="box">${escapeHtml(original)}</div>
+            </div>`
+              : ""
+          }
+        </div>`;
+      const toggle = article.querySelector(".clause-original-btn");
+      const panel = article.querySelector(".clause-original");
+      if (toggle && panel) {
+        toggle.addEventListener("click", () => {
+          const open = panel.hasAttribute("hidden");
+          if (open) panel.removeAttribute("hidden");
+          else panel.setAttribute("hidden", "");
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          toggle.textContent = open ? "Hide original info" : "Show original info";
+        });
+      }
       els.clausesBody.appendChild(article);
     });
   }
@@ -591,7 +834,7 @@
       const docs = await api("/documents");
       els.docList.innerHTML = "";
       if (!docs.length) {
-        els.docList.innerHTML = `<li class="muted" style="color:var(--rail-muted)">No indexed documents yet.</li>`;
+        els.docList.innerHTML = `<li class="muted drawer-empty">No recent documents yet.</li>`;
         return;
       }
       docs.forEach((doc) => {
@@ -601,8 +844,9 @@
         btn.className = "doc";
         btn.setAttribute("role", "option");
         btn.setAttribute("aria-selected", activeId && doc.id === activeId ? "true" : "false");
+        btn.title = doc.filename || "";
         btn.innerHTML = `<strong>${escapeHtml(doc.filename)}</strong>
-          <small>${escapeHtml(doc.status)} · ${doc.page_count ?? 0} pages<br>${escapeHtml(doc.id)}</small>`;
+          <small>${escapeHtml(doc.status)} · ${doc.page_count ?? 0} pages</small>`;
         btn.addEventListener("click", async () => {
           els.documentId.value = doc.id;
           els.docList.querySelectorAll(".doc").forEach((n) => n.setAttribute("aria-selected", "false"));
@@ -617,7 +861,7 @@
         els.docList.appendChild(li);
       });
     } catch (err) {
-      els.docList.innerHTML = `<li class="muted" style="color:var(--rail-muted)">Could not load: ${escapeHtml(err.message)}</li>`;
+      els.docList.innerHTML = `<li class="muted drawer-empty">Could not load: ${escapeHtml(err.message)}</li>`;
     }
   }
 
@@ -649,12 +893,16 @@
     const question = els.question.value.trim();
     const documentId = els.documentId.value.trim();
     if (!question) {
-      setLive(els.askFeedback, "Enter a question.", "error");
+      setLive(els.askFeedback, "Type a question first.", "error");
       return;
     }
     els.askBtn.disabled = true;
-    els.bot.classList.remove("is-luring");
-    setLive(els.askFeedback, "Retrieving passages and writing answer…");
+    setBotsLuring(false);
+    appendUserMessage(question);
+    els.question.value = "";
+    autosizeComposer();
+    const typingRow = appendTyping();
+    setLive(els.askFeedback, "Thinking…");
     try {
       const body = { question, include_clause_report: true };
       if (documentId) body.document_id = documentId;
@@ -663,48 +911,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      els.answerCard.hidden = false;
-      els.answerText.textContent = result.answer || "";
-      const metaBits = [
-        result.abstained ? "insufficient evidence" : result.grounded === false ? "unverified" : "grounded & verified",
-        `rounds ${result.retrieval_rounds ?? 0}`,
-      ];
-      if (result.confidence != null) metaBits.push(`confidence ${Math.round(result.confidence * 100)}%`);
-      els.answerMeta.textContent = metaBits.join(" · ");
-
-      const trace = result.agent_trace || [];
-      const subs = result.sub_questions || [];
-      if (els.agentWrap) {
-        els.agentWrap.hidden = trace.length === 0;
-        if (els.agentSubs) {
-          els.agentSubs.textContent = subs.length
-            ? `Plan: ${subs.length} sub-question(s) — ${subs.join("  •  ")}`
-            : "";
-        }
-        if (els.agentTrace) {
-          els.agentTrace.innerHTML = trace
-            .map((t) => {
-              const tag = t.decision ? ` [${escapeHtml(t.decision)}]` : "";
-              const q = t.query ? ` — “${escapeHtml(t.query)}”` : "";
-              const h = t.hits != null ? ` (${t.hits} hits)` : "";
-              return `<li><b>${escapeHtml(t.action)}</b>${tag}: ${escapeHtml(t.detail || "")}${q}${h}</li>`;
-            })
-            .join("");
-        }
-      }
-
-      const sources = result.sources || [];
-      els.sourcesWrap.hidden = sources.length === 0;
-      els.sourcesList.innerHTML = "";
-      sources.forEach((s, i) => {
-        const node = document.createElement("article");
-        node.className = "source";
-        node.innerHTML = `
-          <h3>[${i + 1}] p.${s.page_start ?? "?"} · ${escapeHtml(s.section_title || s.chunk_title || "section")}</h3>
-          <p class="meta">score ${Number(s.score || 0).toFixed(3)}${s.clause_label ? ` · ${escapeHtml(s.clause_label)}` : ""}</p>
-          <pre class="excerpt">${escapeHtml(s.chunk_text || "")}</pre>`;
-        els.sourcesList.appendChild(node);
-      });
+      typingRow.remove();
+      appendAssistantMessage(result);
 
       if (result.clauses?.length) {
         latestAnalysis = {
@@ -722,25 +930,47 @@
         renderOverview(latestAnalysis);
         renderClauses(result.clauses);
       }
-      setLive(els.askFeedback, "Answer ready.", "ok");
+      setLive(els.askFeedback, "Enter to send · Shift+Enter for a new line");
       if (window.matchMedia("(max-width: 1024px)").matches) {
         els.assistant.classList.add("is-open-mobile");
       }
     } catch (err) {
+      typingRow.remove();
+      if (els.chatProgress) els.chatProgress.hidden = true;
       setLive(els.askFeedback, err.message, "error");
     } finally {
       els.askBtn.disabled = false;
+      els.question.focus();
     }
   }
 
   els.splashSkip.addEventListener("click", finishSplash);
+  function openPipelineModal() {
+    if (!els.pipelineModal) return;
+    els.pipelineModal.hidden = false;
+    els.pipelineFab?.setAttribute("aria-expanded", "true");
+    els.pipelineClose?.focus();
+  }
+
+  function closePipelineModal() {
+    if (!els.pipelineModal || els.pipelineModal.hidden) return;
+    els.pipelineModal.hidden = true;
+    els.pipelineFab?.setAttribute("aria-expanded", "false");
+    els.pipelineFab?.focus();
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!els.tutorial.hidden) closeTutorial(true);
+      if (els.pipelineModal && !els.pipelineModal.hidden) closePipelineModal();
+      else if (!els.tutorial.hidden) closeTutorial(true);
       else if (els.drawer.classList.contains("is-open")) closeDrawer();
       else if (stage === "splash") finishSplash();
     }
   });
+
+  els.pipelineFab?.addEventListener("click", openPipelineModal);
+  els.pipelineScrim?.addEventListener("click", closePipelineModal);
+  els.pipelineClose?.addEventListener("click", closePipelineModal);
 
   els.menuBtn.addEventListener("click", () => {
     if (els.drawer.classList.contains("is-open")) closeDrawer();
@@ -750,6 +980,50 @@
   els.drawerBackdrop.addEventListener("click", closeDrawer);
   els.newAnalysisBtn.addEventListener("click", goNewAnalysis);
   els.analyzeAnotherBtn.addEventListener("click", goNewAnalysis);
+  els.downloadReportBtn?.addEventListener("click", downloadReportPdf);
+
+  async function downloadReportPdf() {
+    const documentId = els.documentId?.value?.trim();
+    if (!documentId) {
+      setLive(els.ingestFeedback, "Analyze a document before downloading a report.", "error");
+      return;
+    }
+    const btn = els.downloadReportBtn;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Preparing PDF…";
+    }
+    try {
+      const res = await fetch(`${apiBase()}/documents/${documentId}/report.pdf`);
+      if (!res.ok) {
+        let detail = res.statusText;
+        try {
+          const err = await res.json();
+          detail = err.detail || detail;
+        } catch { /* ignore */ }
+        throw new Error(typeof detail === "string" ? detail : "Could not build PDF");
+      }
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const match = /filename=\"([^\"]+)\"/i.exec(cd);
+      const name = match?.[1] || `DocIntel_Report_${documentId.slice(0, 8)}.pdf`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setLive(els.ingestFeedback, err.message || "PDF download failed.", "error");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg> Download PDF`;
+      }
+    }
+  }
   els.refreshDocsBtn.addEventListener("click", () => loadDocuments(els.documentId.value.trim()));
   els.helpBtn.addEventListener("click", () => openTutorial(0));
   els.tutorialSkip.addEventListener("click", () => closeTutorial(true));
@@ -771,18 +1045,116 @@
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
   els.ingestBtn.addEventListener("click", ingest);
-  els.askBtn.addEventListener("click", ask);
-  els.clauseBtn.addEventListener("click", async () => {
-    const id = els.documentId.value.trim();
-    if (!id) {
-      setLive(els.askFeedback, "Select or submit a document first.", "error");
-      return;
+  els.askForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    ask();
+  });
+  els.question.addEventListener("input", autosizeComposer);
+  els.question.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      ask();
     }
-    await loadClauseReport(id);
-    switchTab("clauses");
   });
 
+  function enhanceNiceSelect(select) {
+    if (!select) return;
+    const host = document.querySelector(`.nice-select[data-for="${select.id}"]`);
+    if (!host) return;
+    const options = Array.from(select.options);
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "nice-select-trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    const valueEl = document.createElement("span");
+    valueEl.className = "nice-select-value";
+    trigger.appendChild(valueEl);
+    trigger.insertAdjacentHTML(
+      "beforeend",
+      `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    );
+    const menu = document.createElement("ul");
+    menu.className = "nice-select-menu";
+    menu.setAttribute("role", "listbox");
+    menu.hidden = true;
+
+    function sync() {
+      const selected = select.options[select.selectedIndex];
+      valueEl.textContent = selected ? selected.textContent : "";
+      menu.querySelectorAll(".nice-select-option").forEach((btn) => {
+        btn.classList.toggle("is-selected", btn.dataset.value === select.value);
+      });
+    }
+
+    options.forEach((opt) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nice-select-option";
+      btn.dataset.value = opt.value;
+      btn.setAttribute("role", "option");
+      btn.textContent = opt.textContent;
+      btn.addEventListener("click", () => {
+        select.value = opt.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        sync();
+        close();
+      });
+      li.appendChild(btn);
+      menu.appendChild(li);
+    });
+
+    function open() {
+      document.querySelectorAll(".nice-select.is-open").forEach((n) => {
+        if (n !== host) {
+          n.classList.remove("is-open");
+          const m = n.querySelector(".nice-select-menu");
+          const t = n.querySelector(".nice-select-trigger");
+          if (m) m.hidden = true;
+          if (t) t.setAttribute("aria-expanded", "false");
+        }
+      });
+      host.classList.add("is-open");
+      menu.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+    }
+
+    function close() {
+      host.classList.remove("is-open");
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (host.classList.contains("is-open")) close();
+      else open();
+    });
+
+    host.appendChild(trigger);
+    host.appendChild(menu);
+    sync();
+  }
+
+  function bindNiceSelects() {
+    enhanceNiceSelect(els.documentType);
+    enhanceNiceSelect(els.ocrLanguage);
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".nice-select")) return;
+      document.querySelectorAll(".nice-select.is-open").forEach((n) => {
+        n.classList.remove("is-open");
+        const m = n.querySelector(".nice-select-menu");
+        const t = n.querySelector(".nice-select-trigger");
+        if (m) m.hidden = true;
+        if (t) t.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
   bindUpload();
+  bindNiceSelects();
   loadDocuments();
+  autosizeComposer();
   startSplash();
 })();

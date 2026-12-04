@@ -34,9 +34,9 @@ class Settings(BaseSettings):
 
     llm_api_key: str = ""
     llm_base_url: str = "https://api.openai.com/v1"
-    llm_model: str = "gpt-4o-mini"
-    llm_temperature: float = 0.1
-    llm_max_tokens: int = 2048
+    llm_model: str = "gpt-5.4-mini"
+    llm_temperature: float = 0.3
+    llm_max_tokens: int = 4096
 
     embedding_provider: str = "bedrock"
     embedding_model: str = "amazon.titan-embed-text-v2:0"

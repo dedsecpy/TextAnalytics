@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
-  <meta name="theme-color" content="#E8EBF1" />
+  <meta name="theme-color" content="#3D43F9" />
   <title>DocIntel</title>
+  <link rel="icon" type="image/png" href="/assets/docintel-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=restore1" />
+  <link rel="stylesheet" href="css/styles.css?v=logo3" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to workspace</a>
@@ -55,12 +56,14 @@
   <!-- APP -->
   <div id="app" class="app" hidden>
     <header class="topbar">
-      <button type="button" class="icon-btn" id="menuBtn" aria-label="Open library" aria-controls="drawer" aria-expanded="false">
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="Open recent documents" aria-controls="drawer" aria-expanded="false">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
         </svg>
       </button>
-      <p class="mark" translate="no">DocIntel</p>
+      <a class="mark" href="/" translate="no" aria-label="DocIntel.">
+        <img class="mark-logo" src="/assets/docintel-logo.png" alt="DocIntel." width="168" height="38" decoding="async" />
+      </a>
       <p class="disclaimer">Assists reading only. Not legal advice.</p>
       <button type="button" class="icon-btn ghost" id="helpBtn" aria-label="Show tutorial" title="Tutorial">?</button>
       <button type="button" class="icon-btn ghost assistant-fab" id="assistantFab" aria-label="Open AI assistant" title="Ask">
@@ -74,21 +77,26 @@
     </header>
 
     <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-    <aside class="drawer" id="drawer" aria-label="Library" hidden>
+    <aside class="drawer" id="drawer" aria-label="Recent documents" hidden>
       <div class="drawer-head">
-        <h2>Library</h2>
-        <button type="button" class="icon-btn" id="drawerClose" aria-label="Close library">
+        <h2>Recent Documents</h2>
+        <button type="button" class="icon-btn" id="drawerClose" aria-label="Close recent documents">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
           </svg>
         </button>
       </div>
-      <button type="button" class="btn primary block" id="newAnalysisBtn">New analysis</button>
-      <div class="row-between">
-        <h3 class="h-rail">Indexed</h3>
+      <button type="button" class="btn primary block drawer-new" id="newAnalysisBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        New analysis
+      </button>
+      <div class="row-between drawer-section">
+        <h3 class="drawer-section-label">This session</h3>
         <button type="button" class="linkish" id="refreshDocsBtn">Refresh</button>
       </div>
-      <ul class="docs" id="docList" role="listbox" aria-label="Indexed documents"></ul>
+      <ul class="docs" id="docList" role="listbox" aria-label="Recent documents"></ul>
     </aside>
 
     <div class="workspace">
@@ -111,8 +119,8 @@
                   </svg>
                 </span>
                 <span class="drop-copy">
-                  <span class="drop-title" id="fileName">Drop your document here</span>
-                  <span class="drop-hint">or click to browse</span>
+                  <span class="drop-title" id="fileName">Click to upload or drag and drop</span>
+                  <span class="drop-hint">PDF, DOCX, TXT, or image</span>
                 </span>
                 <span class="format-row" aria-hidden="true">
                   <span class="format-chip">PDF</span>
@@ -133,17 +141,27 @@
               </div>
 
               <div class="options" id="optionsPanel">
-                <p class="options-label">Analysis settings</p>
+                <div class="options-top">
+                  <p class="options-label">Analysis settings</p>
+                  <label class="ocr-toggle" for="forceOcr" title="Run OCR even when text can be extracted natively">
+                    <input id="forceOcr" type="checkbox" name="force_ocr" />
+                    <span class="ocr-switch" aria-hidden="true"></span>
+                    <span class="ocr-toggle-text">Force OCR</span>
+                  </label>
+                </div>
                 <div class="options-grid">
-                  <label for="documentType">Type
-                    <select id="documentType" name="document_type" autocomplete="off">
+                  <div class="field">
+                    <span class="field-label" id="documentTypeLabel">Type</span>
+                    <select id="documentType" name="document_type" class="sr-only" autocomplete="off" aria-labelledby="documentTypeLabel">
                       <option value="contract">Contract</option>
                       <option value="research_paper">Research paper</option>
                       <option value="other">Other</option>
                     </select>
-                  </label>
-                  <label for="ocrLanguage">OCR language
-                    <select id="ocrLanguage" name="ocr_language" autocomplete="off">
+                    <div class="nice-select" data-for="documentType"></div>
+                  </div>
+                  <div class="field">
+                    <span class="field-label" id="ocrLanguageLabel">OCR language</span>
+                    <select id="ocrLanguage" name="ocr_language" class="sr-only" autocomplete="off" aria-labelledby="ocrLanguageLabel">
                       <option value="en-IN">English</option>
                       <option value="hi-IN">Hindi</option>
                       <option value="kn-IN">Kannada</option>
@@ -152,16 +170,13 @@
                       <option value="mr-IN">Marathi</option>
                       <option value="bn-IN">Bengali</option>
                     </select>
-                  </label>
-                  <label class="check" for="forceOcr">
-                    <input id="forceOcr" type="checkbox" name="force_ocr" />
-                    <span>Force OCR</span>
-                  </label>
+                    <div class="nice-select" data-for="ocrLanguage"></div>
+                  </div>
                 </div>
               </div>
 
               <div class="upload-actions" id="uploadActions">
-                <button class="btn primary lg" id="ingestBtn" type="button" hidden disabled>Submit analysis</button>
+                <button class="btn primary lg ingest-submit" id="ingestBtn" type="button" hidden disabled>Submit</button>
               </div>
             </div>
 
@@ -176,7 +191,15 @@
               <p class="eyebrow">Analysis</p>
               <h1 class="results-title" id="resultsTitle">Document ready</h1>
             </div>
-            <button type="button" class="btn secondary" id="analyzeAnotherBtn">New upload</button>
+            <div class="results-actions">
+              <button type="button" class="btn primary" id="downloadReportBtn" title="Download DocIntel PDF report">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Download PDF
+              </button>
+              <button type="button" class="btn secondary" id="analyzeAnotherBtn">New upload</button>
+            </div>
           </div>
 
           <div class="tabs" role="tablist" aria-label="Analysis views">
@@ -187,15 +210,11 @@
           <section class="pane is-active" id="paneOverview" role="tabpanel" aria-labelledby="tabOverview">
             <div class="empty" id="overviewEmpty">
               <p class="empty-title">No analysis yet</p>
-              <p class="empty-copy">Submit a contract to see extraction stats, pipeline details, and clause coverage.</p>
+              <p class="empty-copy">Submit a contract to see extraction stats and clause coverage.</p>
             </div>
             <div id="overviewBody" hidden>
               <p class="lead" id="overviewLead"></p>
               <div class="stat-grid" id="statGrid"></div>
-              <div class="panel">
-                <h2>Pipeline</h2>
-                <dl class="kv" id="pipelineKv"></dl>
-              </div>
               <div class="panel">
                 <h2>Detected clause types</h2>
                 <div class="chips" id="clauseChips"></div>
@@ -211,65 +230,95 @@
           <section class="pane" id="paneClauses" role="tabpanel" aria-labelledby="tabClauses" hidden>
             <div class="empty" id="clausesEmpty">
               <p class="empty-title">No clauses yet</p>
-              <p class="empty-copy">After analysis, each key clause shows original legal text, plain-English summary, confidence, and extracted fields.</p>
+              <p class="empty-copy">After analysis, each key clause shows a clean extraction you can skim — with original legal text one click away.</p>
             </div>
             <div id="clausesBody"></div>
           </section>
         </section>
       </main>
 
-      <aside class="assistant" id="assistant" aria-label="AI assistant">
+      <aside class="assistant" id="assistant" aria-label="Ponyo, the unpaid lawyer">
         <button type="button" class="assistant-toggle" id="assistantToggle" aria-expanded="true" aria-controls="assistantBody">
           <span class="sr-only">Toggle assistant</span>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
-        <div class="assistant-body" id="assistantBody">
-          <div class="bot-stage" id="botStage">
-            <div class="bot" id="bot" aria-hidden="true">
-              <svg viewBox="0 0 120 120" width="96" height="96">
-                <circle cx="60" cy="60" r="52" fill="#111821"/>
-                <circle cx="60" cy="58" r="36" fill="#234E9B"/>
-                <circle class="bot-eye" cx="48" cy="54" r="5" fill="#fff"/>
-                <circle class="bot-eye" cx="72" cy="54" r="5" fill="#fff"/>
-                <path class="bot-smile" d="M48 70c4 6 20 6 24 0" stroke="#C8F135" stroke-width="3" stroke-linecap="round" fill="none"/>
-                <g class="bot-arm">
-                  <path d="M22 62c-10 2-14 12-8 18" stroke="#234E9B" stroke-width="7" stroke-linecap="round" fill="none"/>
-                  <circle cx="14" cy="82" r="6" fill="#C8F135"/>
-                </g>
-              </svg>
+        <div class="assistant-body copilot" id="assistantBody">
+          <div class="ai-hero" id="aiHero">
+            <div class="mascot-row" id="mascotRow">
+              <div class="mascot" id="bot" aria-hidden="true">
+                <span class="spark spark-a"></span>
+                <span class="spark spark-b"></span>
+                <img class="robot" src="/assets/ponyo.png" alt="" />
+              </div>
+              <div class="speech">
+                <p>Hi there! 👋</p>
+                <p>I’m <strong>Ponyo</strong>, your unpaid lawyer.</p>
+              </div>
             </div>
-            <p class="bot-lure" id="botLure">Hi — ask me anything about this contract.</p>
+            <p class="ai-copy" id="botLure">
+              Ask about this contract in your own words — I’ll answer from the analysis, clearly and grounded in the text.
+            </p>
           </div>
 
-          <div class="ask-box">
-            <label for="question" class="sr-only">Question</label>
-            <textarea id="question" name="question" rows="3" autocomplete="off" placeholder="What is the termination notice period?"></textarea>
-            <div class="ask-actions">
-              <button class="btn primary" id="askBtn" type="button">Ask</button>
-              <button class="btn secondary" id="clauseBtn" type="button">Refresh clauses</button>
-            </div>
-            <p class="live dark" id="askFeedback" role="status" aria-live="polite"></p>
+          <ul class="ai-steps" id="chatEmpty">
+            <li>
+              <span class="step-icon green" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l8.5-8.5"/><path d="M14 4l1.15 2.6L18 8l-2.85 1.15L14 12l-1.15-2.85L10 8l2.85-1.4L14 4z"/><path d="M19 13l.7 1.5L21 15l-1.3.5L19 17l-.7-1.5L17 15l1.3-.5L19 13z"/></svg>
+              </span>
+              <div>
+                <strong>Ask in plain English</strong>
+                <span>Type like you’re asking a person, not a search box.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-icon blue" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.2L19 8.2V20a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 20V5.3A1.8 1.8 0 0 1 7 3.5z"/><path d="M14.2 3.5V8H19"/><circle cx="12" cy="14.2" r="3.1"/><path d="M10.7 13.6h.01M13.3 13.6h.01M10.8 15.2c.4.5 1 .8 1.2.8s.8-.3 1.2-.8"/></svg>
+              </span>
+              <div>
+                <strong>I read the analyzed clauses</strong>
+                <span>Answers stay grounded in retrieved passages and verified facts.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-icon purple" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.5 2.5 5.2-5.3"/></svg>
+              </span>
+              <div>
+                <strong>Review sources anytime</strong>
+                <span>Open Reasoning / Sources under a reply when you want the receipts.</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="chat" id="chatThread" aria-live="polite" hidden></div>
+
+          <div class="progress-wrap" id="chatProgress" hidden role="status" aria-live="polite">
+            <div class="bar indeterminate" aria-hidden="true"></div>
+            <p id="chatProgressLabel">Ponyo is thinking…</p>
           </div>
 
-          <article class="panel compact" id="answerCard" hidden>
-            <header class="panel-head">
-              <h2>Grounded answer</h2>
-              <p class="meta" id="answerMeta"></p>
-            </header>
-            <div class="prose" id="answerText"></div>
-          </article>
+          <form class="composer" id="askForm">
+            <div class="composer-box">
+              <label for="question" class="sr-only">Message</label>
+              <textarea id="question" name="question" rows="1" autocomplete="off" placeholder="Ask about this contract…"></textarea>
+              <div class="composer-bar">
+                <button class="send" id="askBtn" type="submit" aria-label="Send">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+              </div>
+            </div>
+            <p class="formats" id="askFeedback" role="status" aria-live="polite">Enter to send · Shift+Enter for a new line</p>
+          </form>
 
-          <section class="panel compact" id="agentWrap" hidden>
-            <h2>Agent reasoning</h2>
-            <p class="meta" id="agentSubs"></p>
-            <ol id="agentTrace" class="agent-trace"></ol>
-          </section>
-
-          <section class="panel compact" id="sourcesWrap" hidden>
-            <h2>Cited sources</h2>
-            <div id="sourcesList"></div>
-          </section>
+          <div id="answerCard" hidden></div>
+          <div id="answerMeta" hidden></div>
+          <div id="answerText" hidden></div>
+          <div id="agentWrap" hidden></div>
+          <div id="agentSubs" hidden></div>
+          <ol id="agentTrace" hidden></ol>
+          <div id="sourcesWrap" hidden></div>
+          <div id="sourcesList" hidden></div>
         </div>
       </aside>
     </div>
@@ -278,7 +327,7 @@
   <div id="tutorial" class="tutorial" hidden>
     <div class="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
       <p class="eyebrow" id="tutorialStepLabel">Step 1 of 4</p>
-      <h2 id="tutorialTitle">Open the library</h2>
+      <h2 id="tutorialTitle">Open recent documents</h2>
       <p id="tutorialCopy">Use the menu to revisit indexed contracts or start a new analysis.</p>
       <div class="tutorial-actions">
         <button type="button" class="linkish" id="tutorialSkip">Skip</button>
@@ -296,7 +345,43 @@
     </div>
   </div>
 
+  <button type="button" class="pipeline-fab" id="pipelineFab" aria-label="Pipeline details" aria-haspopup="dialog" aria-controls="pipelineModal" title="Pipeline">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 7h6M14 7h6M4 17h6M14 17h6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+      <circle cx="12" cy="7" r="2.25" stroke="currentColor" stroke-width="1.75"/>
+      <circle cx="12" cy="17" r="2.25" stroke="currentColor" stroke-width="1.75"/>
+      <path d="M12 9.25v5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <div id="pipelineModal" class="pipeline-modal" hidden>
+    <button type="button" class="pipeline-scrim" id="pipelineScrim" aria-label="Close pipeline details"></button>
+    <div class="pipeline-card" role="dialog" aria-modal="true" aria-labelledby="pipelineTitle">
+      <div class="pipeline-hero">
+        <div class="pipeline-mascot" aria-hidden="true">
+          <img src="/assets/ponyo.png" alt="" />
+        </div>
+        <div class="pipeline-speech">
+          <p>Here’s what’s running under the hood.</p>
+          <p><strong>Pipeline</strong> for this analysis.</p>
+        </div>
+        <button type="button" class="pipeline-close" id="pipelineClose" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4L4 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pipeline-body">
+        <p class="pipeline-label">PIPELINE</p>
+        <dl class="kv pipeline-kv" id="pipelineKv">
+          <dt>Status</dt>
+          <dd>No analysis yet</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
   <script src="js/config.js"></script>
-  <script src="js/app.js?v=restore1"></script>
+  <script src="js/app.js?v=logo1"></script>
 </body>
 </html>

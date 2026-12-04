@@ -23,6 +23,7 @@ tenacity>=9.0.0
 tqdm>=4.66.0
 orjson>=3.10.0
 regex>=2024.9.11
+reportlab>=4.2.0
 
 # Optional when DATABASE_URL is set (may need Python 3.11/3.12 wheels):
 # supabase>=2.9.0
